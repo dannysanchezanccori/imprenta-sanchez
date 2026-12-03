@@ -287,10 +287,9 @@ async function playLoginCurtain() {
 
   await new Promise(resolve => setTimeout(resolve, 2000));
   curtain.classList.add('is-leaving');
-  curtain.classList.remove('is-visible');
-  await new Promise(resolve => setTimeout(resolve, 450));
+  await new Promise(resolve => setTimeout(resolve, 650));
   curtain.hidden = true;
-  curtain.classList.remove('is-leaving');
+  curtain.classList.remove('is-visible', 'is-leaving');
 }
 
 function logout(message) {
@@ -308,25 +307,10 @@ function showLogin(message) {
   $('#dashboardView').hidden = true;
   $('#loginView').hidden = false;
   $('#adminUserBadge').hidden = true;
-  const welcome = $('#adminWelcome');
-  if (welcome) welcome.hidden = true;
   if (message) {
     $('#loginError').textContent = message;
     $('#loginError').hidden = false;
   }
-}
-
-function renderWelcome() {
-  const banner = $('#adminWelcome');
-  if (!banner) return;
-  const user = Admin.data?.admin?.username || 'administrador';
-  const title = $('#welcomeTitle');
-  if (title) title.textContent = '¡Bienvenido, ' + user + '!';
-  const text = $('#welcomeText');
-  if (text) text.textContent = 'Aquí puedes actualizar los datos, el catálogo y las reseñas de tu imprenta.';
-  const date = $('#welcomeDate');
-  if (date) date.textContent = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-  banner.hidden = false;
 }
 
 function showDashboard() {
@@ -335,7 +319,6 @@ function showDashboard() {
   $('#offlineBanner').hidden = true;
   $('#adminUserBadge').hidden = false;
   $('#adminUserBadge').textContent = Admin.data?.admin?.username || 'Administrador';
-  renderWelcome();
   renderAll();
   selectTab('resumen');
 }

@@ -781,13 +781,17 @@ function initChat() {
     suppressQuickClick = false;
     quickDrag = { id: event.pointerId, x: event.clientX, left: quick.scrollLeft, moved: false };
     quick.style.scrollBehavior = 'auto';
-    try { quick.setPointerCapture(event.pointerId); } catch (_) { /* navegador sin captura */ }
   });
   quick.addEventListener('pointermove', event => {
     if (!quickDrag || event.pointerId !== quickDrag.id) return;
     const dx = event.clientX - quickDrag.x;
     if (Math.abs(dx) > 5) quickDrag.moved = true;
     if (!quickDrag.moved) return;
+    // Capturamos el puntero solo cuando ya es un arrastre. Si lo hacíamos al
+    // presionar, el navegador enviaba el clic al contenedor y no al botón.
+    if (!quick.hasPointerCapture || !quick.hasPointerCapture(event.pointerId)) {
+      try { quick.setPointerCapture(event.pointerId); } catch (_) { /* navegador sin captura */ }
+    }
     quick.scrollLeft = quickDrag.left - dx;
     suppressQuickClick = true;
     event.preventDefault();

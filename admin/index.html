@@ -16,6 +16,20 @@
   <script src="../js/admin.js" defer></script>
 </head>
 <body>
+  <!-- Saludo de bienvenida a pantalla completa después del login -->
+  <div class="login-curtain" id="loginCurtain" role="status" aria-live="polite" hidden>
+    <div class="login-curtain-glow" aria-hidden="true"></div>
+    <div class="login-curtain-ring ring-one" aria-hidden="true"></div>
+    <div class="login-curtain-ring ring-two" aria-hidden="true"></div>
+    <div class="login-curtain-card">
+      <img class="login-curtain-logo" src="../img/logo_paraoscuro.png" alt="" width="88" height="88">
+      <span class="login-curtain-brand">Imprenta Sanchez</span>
+      <h2 id="loginCurtainTitle">Bienvenido</h2>
+      <p id="loginCurtainText">Preparando tu panel...</p>
+      <div class="login-curtain-progress" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
+
   <div class="admin-shell" id="adminShell">
     <div class="sidebar-backdrop" id="sidebarBackdrop" hidden></div>
     <!-- ============================ SIDEBAR ============================ -->

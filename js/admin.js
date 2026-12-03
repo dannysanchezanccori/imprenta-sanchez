@@ -65,7 +65,7 @@ async function api(path, options = {}) {
 async function checkServer() {
   if (Cloud.enabled) return Cloud.ping();
   try {
-    const response = await fetch('api/ping', { cache: 'no-store' });
+    const response = await fetch('/api/ping', { cache: 'no-store' });
     return response.ok;
   } catch (_) {
     return false;
@@ -214,7 +214,7 @@ async function login(event) {
       sessionStorage.setItem('is_admin_token', Admin.token);
       sessionStorage.setItem('is_admin_email', Admin.email);
     } else {
-      const response = await fetch('api/login', {
+      const response = await fetch('/api/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -232,7 +232,7 @@ async function login(event) {
     if (!loaded) throw new Error('No se pudo cargar la información del panel.');
     $('#offlineBanner').hidden = true;
     showDashboard();
-    toast('Bienvenido al panel de administración.', 'success');
+    await playLoginCurtain();
   } catch (err) {
     error.textContent = err.message;
     error.hidden = false;
@@ -241,6 +241,56 @@ async function login(event) {
     button.disabled = false;
     button.textContent = 'Entrar al panel';
   }
+}
+
+const LOGIN_PHRASES = [
+  name => 'Bienvenido, ' + name,
+  name => '¡Hola de nuevo, ' + name + '!',
+  name => '¿Qué tenemos de nuevo, ' + name + '?',
+  name => '¡Qué gusto verte, ' + name + '!',
+  name => '¿Qué vamos a crear hoy, ' + name + '?',
+  name => 'Bienvenido de vuelta, ' + name
+];
+
+const LOGIN_SUBTEXTS = [
+  'Preparando tu panel...',
+  'Cargando tus datos...',
+  'Todo listo para trabajar...',
+  'Un momento, estamos abriendo tu espacio...'
+];
+
+function welcomeUserName() {
+  const raw = String((Admin.data && Admin.data.admin && Admin.data.admin.username) || Admin.email || 'administrador').trim();
+  const name = raw.includes('@') ? raw.split('@')[0] : raw;
+  return name ? name.charAt(0).toUpperCase() + name.slice(1) : 'Administrador';
+}
+
+function pickRandom(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
+async function playLoginCurtain() {
+  const curtain = $('#loginCurtain');
+  if (!curtain) return;
+  const name = welcomeUserName();
+  const title = $('#loginCurtainTitle');
+  const text = $('#loginCurtainText');
+  if (title) title.textContent = pickRandom(LOGIN_PHRASES)(name);
+  if (text) text.textContent = pickRandom(LOGIN_SUBTEXTS);
+
+  curtain.classList.remove('is-visible', 'is-leaving');
+  curtain.hidden = false;
+  // Reinicia la barra de progreso si se vuelve a iniciar sesión.
+  const bar = curtain.querySelector('.login-curtain-progress span');
+  if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
+  requestAnimationFrame(() => curtain.classList.add('is-visible'));
+
+  await new Promise(resolve => setTimeout(resolve, 2000));
+  curtain.classList.add('is-leaving');
+  curtain.classList.remove('is-visible');
+  await new Promise(resolve => setTimeout(resolve, 450));
+  curtain.hidden = true;
+  curtain.classList.remove('is-leaving');
 }
 
 function logout(message) {
@@ -309,7 +359,7 @@ async function loadAdmin() {
     }
   }
   try {
-    const data = await api('api/admin');
+    const data = await api('/api/admin');
     Admin.data = data;
     Admin.baseline = JSON.parse(JSON.stringify(data));
     Admin.online = true;
@@ -351,7 +401,7 @@ async function saveState() {
     reviews: Admin.data.reviews
   };
   if (Cloud.enabled) await Cloud.saveState(payload, Admin.baseline);
-  else await api('api/save', { method: 'POST', body: JSON.stringify(payload) });
+  else await api('/api/save', { method: 'POST', body: JSON.stringify(payload) });
   await loadAdmin();
   renderAll();
   toast('Cambios guardados y publicados.', 'success');
@@ -378,7 +428,7 @@ function renderPendingBadge() {
 async function refreshPendingReviews() {
   if (!Admin.token || $('#dashboardView').hidden) return;
   try {
-    const data = Cloud.enabled ? await Cloud.loadAdminData() : await api('api/admin');
+    const data = Cloud.enabled ? await Cloud.loadAdminData() : await api('/api/admin');
     Admin.data.reviews = data.reviews || [];
     renderSummary();
     renderPendingBadge();
@@ -602,7 +652,7 @@ function readFileAsDataUrl(file) {
 async function uploadImage(file) {
   if (Cloud.enabled) return Cloud.uploadImage(file);
   const dataUrl = await readFileAsDataUrl(file);
-  const uploaded = await api('api/upload', {
+  const uploaded = await api('/api/upload', {
     method: 'POST', body: JSON.stringify({ dataUrl })
   });
   return uploaded.path;
@@ -746,7 +796,7 @@ async function changePassword(event) {
 
   try {
     if (Cloud.enabled) await Cloud.updatePassword(current, next);
-    else await api('api/password', { method: 'POST', body: JSON.stringify({ current, next }) });
+    else await api('/api/password', { method: 'POST', body: JSON.stringify({ current, next }) });
     $('#passwordForm').reset();
     toast('Contraseña actualizada correctamente.', 'success');
   } catch (err) {

@@ -269,7 +269,7 @@ html[data-theme="dark"] .eyebrow { color: #ffd15c; }
 /* Servicios con foto real subida desde el panel. */
 .service-card.has-image { padding: 0; }
 .service-photo { aspect-ratio: 16 / 10; overflow: hidden; background: var(--blue-soft); }
-.service-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .65s var(--ease); }
+.service-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease-in-out; }
 .service-card:hover .service-photo img { transform: scale(1.06); }
 .service-card.has-image .service-body { padding: 24px 28px 30px; }
 .service-card.has-image .service-icon { width: 46px; height: 46px; margin-bottom: 16px; background: var(--surface); box-shadow: var(--shadow-sm); }
@@ -283,7 +283,7 @@ html[data-theme="dark"] .eyebrow { color: #ffd15c; }
 .product-card { flex: 0 0 calc((100% - 44px) / 3); min-width: 270px; scroll-snap-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); transition: transform .45s var(--ease), box-shadow .45s var(--ease); }
 .product-card:hover { transform: perspective(900px) rotateY(-2.5deg) translateY(-7px) scale(1.025); box-shadow: var(--shadow-lg); }
 .product-image { aspect-ratio: 4 / 3; overflow: hidden; background: var(--blue-soft); }
-.product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--ease); }
+.product-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s ease-in-out; }
 .product-card:hover .product-image img { transform: scale(1.055); }
 .product-body { padding: 20px 22px 22px; }
 .product-badge { display: inline-block; font-size: .67rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); background: var(--blue-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
@@ -565,6 +565,20 @@ html[data-theme="dark"] .site-footer { background: #070e1b; }
   .brand-text strong { font-size: .95rem; }
   .hero-visual { transform: scale(.76); margin-block: -30px; }
 }
+
+/* ------------- Escala suave al pasar el mouse por botones e imágenes ----- */
+/* La transición solo afecta a transform y a los colores ya existentes, por
+   lo que no cambia tamaños base ni la distribución de la página. */
+html body .btn,
+html body button {
+  transition: transform .3s ease-in-out, box-shadow .3s ease-in-out,
+    background-color .3s ease-in-out, border-color .3s ease-in-out, color .3s ease-in-out;
+}
+img {
+  transform-origin: center;
+  transition: transform .3s ease-in-out;
+}
+img:hover { transform: scale(1.04); }
 
 /* Respeta la preferencia de movimiento reducido del sistema */
 @media (prefers-reduced-motion: reduce) {

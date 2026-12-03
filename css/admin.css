@@ -115,11 +115,11 @@ html[data-theme="dark"] .topbar-user { color: var(--yellow); }
 .login-hint { margin-top: 22px; font-size: .75rem; color: var(--muted); line-height: 1.7; }
 
 /* ------------------- Bienvenida a pantalla completa ---------------------- */
-.login-curtain { position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; padding: 24px; overflow: hidden; opacity: 0; background: radial-gradient(circle at 18% 12%, rgba(247,187,1,.2), transparent 42%), linear-gradient(145deg, #01276e, #003d8e 55%, #0a2f79); transition: opacity .45s var(--ease), transform .65s var(--ease), filter .65s var(--ease); }
-.login-curtain.is-visible { opacity: 1; transform: none; filter: none; }
-.login-curtain.is-leaving { opacity: 0; transform: scale(1.06); filter: blur(10px); pointer-events: none; }
-.login-curtain.is-leaving .login-curtain-card { opacity: 0; transform: translateY(-26px) scale(.92); }
-.login-curtain.is-leaving .login-curtain-glow { opacity: 0; transform: scale(1.35); transition: opacity .5s var(--ease), transform .7s var(--ease); }
+.login-curtain { position: fixed; inset: 0; z-index: 999; display: grid; place-items: center; padding: 24px; overflow: hidden; opacity: 0; transform-origin: center; background: radial-gradient(circle at 18% 12%, rgba(247,187,1,.2), transparent 42%), linear-gradient(145deg, #01276e, #003d8e 55%, #0a2f79); transition: opacity .7s ease-in-out, transform .7s ease-in-out; }
+.login-curtain.is-visible { opacity: 1; transform: scale(1); }
+.login-curtain.is-leaving { opacity: 0; transform: scale(.94); pointer-events: none; }
+.login-curtain.is-leaving .login-curtain-card { opacity: 0; transform: translateY(10px) scale(.94); }
+.login-curtain.is-leaving .login-curtain-glow { opacity: 0; transform: scale(.9); transition: opacity .7s ease-in-out, transform .7s ease-in-out; }
 .login-curtain-glow { position: absolute; width: 520px; height: 520px; border-radius: 50%; top: -180px; right: -120px; background: radial-gradient(circle, rgba(247,187,1,.24), transparent 66%); animation: curtainFloat 7s ease-in-out infinite alternate; }
 .login-curtain-ring { position: absolute; border: 1px solid rgba(255,255,255,.12); border-radius: 50%; }
 .login-curtain-ring.ring-one { width: min(78vw, 640px); height: min(78vw, 640px); animation: curtainSpin 18s linear infinite; }
@@ -267,3 +267,19 @@ html[data-theme="dark"] .topbar-user { color: var(--yellow); }
   .admin-content { padding-inline: 14px; }
   .toast-root { left: 14px; right: 14px; }
 }
+
+/* ------------- Escala suave al pasar el mouse por botones e imágenes ----- */
+/* Solo anima transform y colores existentes; no cambia tamaños ni estructura. */
+html body .btn,
+html body button {
+  transition: transform .3s ease-in-out, box-shadow .3s ease-in-out,
+    background-color .3s ease-in-out, border-color .3s ease-in-out, color .3s ease-in-out;
+}
+img {
+  transform-origin: center;
+  transition: transform .3s ease-in-out;
+}
+img:hover { transform: scale(1.04); }
+/* El logo de la pantalla de bienvenida conserva su animación original. */
+.login-curtain-logo,
+.login-curtain-logo:hover { transition: none; transform: none; }

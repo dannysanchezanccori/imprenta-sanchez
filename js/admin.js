@@ -287,7 +287,7 @@ async function playLoginCurtain() {
 
   await new Promise(resolve => setTimeout(resolve, 2000));
   curtain.classList.add('is-leaving');
-  await new Promise(resolve => setTimeout(resolve, 650));
+  await new Promise(resolve => setTimeout(resolve, 720));
   curtain.hidden = true;
   curtain.classList.remove('is-visible', 'is-leaving');
 }

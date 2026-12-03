@@ -137,9 +137,11 @@ html[data-theme="dark"] .topbar-user { color: var(--yellow); }
 @keyframes curtainLogo { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
 @keyframes curtainFloat { to { transform: translate(-30px, 40px) scale(1.08); } }
 @keyframes curtainSpin { to { transform: rotate(360deg); } }
+/* Movimiento reducido: se detienen los adornos en bucle (logo, brillo y
+   anillos), pero se mantienen la entrada y la salida suave de la bienvenida
+   para que la animación se vea también en equipos con esa opción activa. */
 @media (prefers-reduced-motion: reduce) {
-  .login-curtain, .login-curtain-card, .login-curtain-logo, .login-curtain-glow,
-  .login-curtain-ring, .login-curtain-progress span { animation: none !important; transition-duration: .01ms !important; }
+  .login-curtain-logo, .login-curtain-glow, .login-curtain-ring { animation: none !important; }
 }
 
 /* -------------------------------- Botones -------------------------------- */

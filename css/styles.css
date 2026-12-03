@@ -581,8 +581,10 @@ img {
 }
 img:hover { transform: scale(1.04); }
 
-/* Respeta la preferencia de movimiento reducido del sistema */
+/* Movimiento reducido: se detienen las animaciones continuas y el reveal,
+   pero se conservan las transiciones de hover (botones, imágenes y tarjetas)
+   para que el efecto de escala se aprecie también en equipos con esa opción. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
   [data-reveal] { opacity: 1 !important; transform: none !important; }
 }

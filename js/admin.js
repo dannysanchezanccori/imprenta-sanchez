@@ -20,6 +20,22 @@ const Admin = {
 const ADMIN_THEME_KEY = 'is_admin_theme';
 const ADMIN_LOGO = { light: '../img/logo_paraclaro.png', dark: '../img/logo_paraoscuro.png' };
 
+// Mismos iconos que usa la web pública para las tarjetas de servicios.
+const ADMIN_ICONS = {
+  digital: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
+  offset: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h7M7 16h4"/></svg>',
+  tarjeta: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h5M7 10h8"/></svg>',
+  volante: '<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M16 3v4h3M8 12h8M8 16h6"/></svg>',
+  banner: '<svg viewBox="0 0 24 24"><path d="M3 7h18v9H3zM7 16v4M17 16v4"/><path d="M3 11c3-2 5 2 8 0s5 2 10 0"/></svg>',
+  sello: '<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M12 8V3M9 3h6M9 14l2 2 4-4"/></svg>',
+  etiqueta: '<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>',
+  afiche: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="3"/><path d="M7 17h10M7 19h6"/></svg>',
+  laminado: '<svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
+  default: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8"/></svg>'
+};
+
+let editorReturnFocus = null;
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
@@ -173,13 +189,26 @@ function bindEvents() {
     selectTab(button.dataset.tab);
     setSidebar(false);
   }));
-  $$('[data-go]').forEach(button => button.addEventListener('click', () => selectTab(button.dataset.go)));
+  $$('[data-go]').forEach(button => button.addEventListener('click', () => {
+    selectTab(button.dataset.go);
+    if (button.dataset.new === 'product') openEditor('product');
+    if (button.dataset.new === 'service') openEditor('service');
+  }));
+
+  $('#serviceAddBtn').addEventListener('click', () => openEditor('service'));
+  $('#productAddBtn').addEventListener('click', () => openEditor('product'));
+  $('#editorClose').addEventListener('click', closeEditor);
+  $('#editorBackdrop').addEventListener('click', closeEditor);
+  $('#serviceIcon').addEventListener('change', updateServiceIconPreview);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && $('#editorDrawer').classList.contains('is-open')) closeEditor();
+  });
 
   $('#businessForm').addEventListener('submit', saveBusiness);
   $('#serviceForm').addEventListener('submit', saveService);
-  $('#serviceCancel').addEventListener('click', () => resetServiceForm());
+  $('#serviceCancel').addEventListener('click', closeEditor);
   $('#productForm').addEventListener('submit', saveProduct);
-  $('#productCancel').addEventListener('click', () => resetProductForm());
+  $('#productCancel').addEventListener('click', closeEditor);
   $('#passwordForm').addEventListener('submit', changePassword);
 
   $('#serviceList').addEventListener('click', handleServiceAction);
@@ -191,6 +220,66 @@ function bindEvents() {
     Admin.filter = button.dataset.filter;
     renderReviews();
   });
+}
+
+/* --------------------------- Editor lateral ----------------------------- */
+
+function openEditor(kind, item = null) {
+  const isProduct = kind === 'product';
+  const drawer = $('#editorDrawer');
+  const backdrop = $('#editorBackdrop');
+
+  $('#productForm').hidden = !isProduct;
+  $('#serviceForm').hidden = isProduct;
+  $('#editorKicker').textContent = isProduct ? 'Productos' : 'Servicios';
+  $('#editorTitle').textContent = (item ? 'Editar ' : 'Nuevo ') + (isProduct ? 'producto' : 'servicio');
+
+  if (isProduct) {
+    if (item) fillProductForm(item);
+    else resetProductForm();
+  } else if (item) {
+    fillServiceForm(item);
+  } else {
+    resetServiceForm();
+  }
+
+  editorReturnFocus = document.activeElement;
+  drawer.classList.add('is-open');
+  backdrop.classList.add('is-open');
+  drawer.removeAttribute('inert');
+  drawer.setAttribute('aria-hidden', 'false');
+  $('#adminShell').setAttribute('inert', '');
+  document.body.classList.add('drawer-open');
+
+  setTimeout(() => {
+    const field = isProduct ? $('#productName') : $('#serviceTitle');
+    if (field && drawer.classList.contains('is-open')) field.focus();
+  }, 320);
+}
+
+function closeEditor() {
+  const drawer = $('#editorDrawer');
+  if (!drawer.classList.contains('is-open')) return;
+
+  drawer.classList.remove('is-open');
+  $('#editorBackdrop').classList.remove('is-open');
+  drawer.setAttribute('aria-hidden', 'true');
+  drawer.setAttribute('inert', '');
+  $('#adminShell').removeAttribute('inert');
+  document.body.classList.remove('drawer-open');
+
+  const target = editorReturnFocus;
+  editorReturnFocus = null;
+  if (target && typeof target.focus === 'function') {
+    setTimeout(() => target.focus(), 60);
+  }
+}
+
+function updateServiceIconPreview() {
+  const preview = $('#serviceIconPreview');
+  if (!preview) return;
+  const key = $('#serviceIcon').value || 'default';
+  preview.innerHTML = ADMIN_ICONS[key] || ADMIN_ICONS.default;
 }
 
 /* ------------------------------- Sesión ---------------------------------- */
@@ -293,6 +382,7 @@ async function playLoginCurtain() {
 }
 
 function logout(message) {
+  closeEditor();
   if (Cloud.enabled) Cloud.signOut().catch(() => {});
   Admin.token = '';
   Admin.email = '';
@@ -457,7 +547,7 @@ function renderServices() {
   const list = $('#serviceList');
   list.innerHTML = '';
   if (!(Admin.data.services || []).length) {
-    list.innerHTML = '<div class="empty-state">Todavía no hay servicios. Agrega el primero con el formulario de arriba.</div>';
+    list.innerHTML = '<div class="empty-state">Todavía no hay servicios. Agrega el primero con el botón «Agregar servicio».</div>';
     return;
   }
   Admin.data.services.forEach(service => {
@@ -475,7 +565,7 @@ function renderServices() {
       icon.appendChild(thumb);
     } else {
       icon.className = 'row-icon';
-      icon.textContent = '✦';
+      icon.innerHTML = ADMIN_ICONS[service.icon] || ADMIN_ICONS.default;
     }
 
     const main = document.createElement('div');
@@ -512,8 +602,20 @@ function resetServiceForm() {
   $('#serviceForm').reset();
   $('#serviceId').value = '';
   $('#serviceIcon').value = 'digital';
-  $('#serviceSubmit').textContent = 'Agregar servicio';
-  $('#serviceCancel').hidden = true;
+  $('#serviceFile').value = '';
+  updateServiceIconPreview();
+  $('#serviceSubmit').textContent = 'Guardar servicio';
+}
+
+function fillServiceForm(service) {
+  $('#serviceId').value = service.id;
+  $('#serviceTitle').value = service.title || '';
+  $('#serviceDescription').value = service.description || '';
+  $('#serviceIcon').value = service.icon || 'digital';
+  $('#serviceImage').value = service.image || '';
+  $('#serviceFile').value = '';
+  updateServiceIconPreview();
+  $('#serviceSubmit').textContent = 'Guardar cambios';
 }
 
 async function saveService(event) {
@@ -525,7 +627,11 @@ async function saveService(event) {
     const id = $('#serviceId').value;
     let image = $('#serviceImage').value.trim();
     const file = $('#serviceFile').files[0];
-    if (file) image = await uploadImage(file);
+    if (file) {
+      image = await uploadImage(file);
+      $('#serviceImage').value = image;
+      $('#serviceFile').value = '';
+    }
 
     const item = {
       id: id || 'srv_' + Date.now(),
@@ -545,12 +651,18 @@ async function saveService(event) {
     }
     Admin.data.services = services;
     await saveState();
-    resetServiceForm();
+
+    // La ventana sigue abierta, ahora en modo edición del servicio guardado.
+    $('#serviceId').value = item.id;
+    $('#serviceImage').value = item.image || '';
+    $('#serviceFile').value = '';
+    $('#serviceSubmit').textContent = 'Guardar cambios';
+    $('#editorTitle').textContent = 'Editar servicio';
   } catch (err) {
     toast(err.message, 'error');
   } finally {
     submit.disabled = false;
-    submit.textContent = $('#serviceId').value ? 'Guardar cambios' : 'Agregar servicio';
+    submit.textContent = $('#serviceId').value ? 'Guardar cambios' : 'Guardar servicio';
   }
 }
 
@@ -562,15 +674,7 @@ function handleServiceAction(event) {
   if (!service) return;
 
   if (button.dataset.action === 'edit') {
-    $('#serviceId').value = service.id;
-    $('#serviceTitle').value = service.title;
-    $('#serviceDescription').value = service.description || '';
-    $('#serviceIcon').value = service.icon || 'digital';
-    $('#serviceImage').value = service.image || '';
-    $('#serviceFile').value = '';
-    $('#serviceSubmit').textContent = 'Guardar cambios';
-    $('#serviceCancel').hidden = false;
-    $('#serviceTitle').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    openEditor('service', service);
   } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el servicio "' + service.title + '"?')) {
     Admin.data.services = Admin.data.services.filter(item => item.id !== id);
     saveState().catch(err => toast(err.message, 'error'));
@@ -583,7 +687,7 @@ function renderProducts() {
   const list = $('#productList');
   list.innerHTML = '';
   if (!(Admin.data.products || []).length) {
-    list.innerHTML = '<div class="empty-state">Todavía no hay productos. Agrega el primero con el formulario de arriba.</div>';
+    list.innerHTML = '<div class="empty-state">Todavía no hay productos. Agrega el primero con el botón «Agregar producto».</div>';
     return;
   }
   Admin.data.products.forEach(product => {
@@ -619,8 +723,18 @@ function renderProducts() {
 function resetProductForm() {
   $('#productForm').reset();
   $('#productId').value = '';
-  $('#productSubmit').textContent = 'Agregar producto';
-  $('#productCancel').hidden = true;
+  $('#productFile').value = '';
+  $('#productSubmit').textContent = 'Guardar producto';
+}
+
+function fillProductForm(product) {
+  $('#productId').value = product.id;
+  $('#productName').value = product.name || '';
+  $('#productBadge').value = product.badge || '';
+  $('#productDescription').value = product.description || '';
+  $('#productImage').value = product.image || '';
+  $('#productFile').value = '';
+  $('#productSubmit').textContent = 'Guardar cambios';
 }
 
 function readFileAsDataUrl(file) {
@@ -650,7 +764,11 @@ async function saveProduct(event) {
     const id = $('#productId').value;
     let image = $('#productImage').value.trim();
     const file = $('#productFile').files[0];
-    if (file) image = await uploadImage(file);
+    if (file) {
+      image = await uploadImage(file);
+      $('#productImage').value = image;
+      $('#productFile').value = '';
+    }
 
     const item = {
       id: id || 'prod_' + Date.now(),
@@ -670,12 +788,18 @@ async function saveProduct(event) {
     }
     Admin.data.products = products;
     await saveState();
-    resetProductForm();
+
+    // La ventana sigue abierta, ahora en modo edición del producto guardado.
+    $('#productId').value = item.id;
+    $('#productImage').value = item.image;
+    $('#productFile').value = '';
+    $('#productSubmit').textContent = 'Guardar cambios';
+    $('#editorTitle').textContent = 'Editar producto';
   } catch (err) {
     toast(err.message, 'error');
   } finally {
     submit.disabled = false;
-    submit.textContent = $('#productId').value ? 'Guardar cambios' : 'Agregar producto';
+    submit.textContent = $('#productId').value ? 'Guardar cambios' : 'Guardar producto';
   }
 }
 
@@ -687,14 +811,7 @@ function handleProductAction(event) {
   if (!product) return;
 
   if (button.dataset.action === 'edit') {
-    $('#productId').value = product.id;
-    $('#productName').value = product.name;
-    $('#productDescription').value = product.description || '';
-    $('#productImage').value = product.image || '';
-    $('#productBadge').value = product.badge || '';
-    $('#productSubmit').textContent = 'Guardar cambios';
-    $('#productCancel').hidden = false;
-    $('#productName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    openEditor('product', product);
   } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el producto "' + product.name + '"?')) {
     Admin.data.products = Admin.data.products.filter(item => item.id !== id);
     saveState().catch(err => toast(err.message, 'error'));

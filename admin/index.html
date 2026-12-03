@@ -122,8 +122,8 @@
               <div class="info-card">
                 <h3>Accesos rápidos</h3>
                 <div class="quick-actions">
-                  <button class="btn ghost" type="button" data-go="productos">+ Nuevo producto</button>
-                  <button class="btn ghost" type="button" data-go="servicios">+ Nuevo servicio</button>
+                  <button class="btn ghost" type="button" data-go="productos" data-new="product">+ Nuevo producto</button>
+                  <button class="btn ghost" type="button" data-go="servicios" data-new="service">+ Nuevo servicio</button>
                   <button class="btn ghost" type="button" data-go="resenas">Revisar reseñas</button>
                 </div>
               </div>
@@ -184,49 +184,19 @@
 
           <!-- Servicios -->
           <section class="panel" data-panel="servicios" hidden>
-            <div class="panel-head"><div><h2>Servicios</h2><p>Agrega, edita o elimina los servicios. Puedes subir una foto para mostrarla en la tarjeta.</p></div></div>
-            <form class="card-form compact" id="serviceForm" novalidate>
-              <input type="hidden" id="serviceId">
-              <div class="form-grid">
-                <div class="field"><label for="serviceTitle">Título</label><input id="serviceTitle" type="text" maxlength="100" placeholder="Ej. Impresión digital" required></div>
-                <div class="field"><label for="serviceIcon">Icono</label>
-                  <select id="serviceIcon">
-                    <option value="digital">Digital</option><option value="offset">Offset</option>
-                    <option value="tarjeta">Tarjeta</option><option value="volante">Volante</option>
-                    <option value="banner">Banner</option><option value="sello">Sello</option>
-                    <option value="etiqueta">Etiqueta</option><option value="afiche">Afiche</option>
-                    <option value="laminado">Laminado</option><option value="default">Genérico</option>
-                  </select>
-                </div>
-                <div class="field full"><label for="serviceDescription">Descripción</label><textarea id="serviceDescription" rows="2" maxlength="400" placeholder="Describe brevemente el servicio..."></textarea></div>
-                <div class="field"><label for="serviceImage">URL de la imagen (opcional)</label><input id="serviceImage" type="text" maxlength="600" placeholder="img/tajetas_servicios.png"></div>
-                <div class="field"><label for="serviceFile">O subir foto del servicio</label><input id="serviceFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
-              </div>
-              <div class="form-actions">
-                <button class="btn primary" id="serviceSubmit" type="submit">Agregar servicio</button>
-                <button class="btn ghost" id="serviceCancel" type="button" hidden>Cancelar edición</button>
-              </div>
-            </form>
+            <div class="panel-head">
+              <div><h2>Servicios</h2><p>Agrega, edita o elimina los servicios. Puedes subir una foto para mostrarla en la tarjeta.</p></div>
+              <button class="btn primary" id="serviceAddBtn" type="button">＋ Agregar servicio</button>
+            </div>
             <div class="list" id="serviceList"></div>
           </section>
 
           <!-- Productos -->
           <section class="panel" data-panel="productos" hidden>
-            <div class="panel-head"><div><h2>Productos</h2><p>Gestiona el catálogo del sitio. Puedes subir una imagen o pegar una URL.</p></div></div>
-            <form class="card-form compact" id="productForm" novalidate>
-              <input type="hidden" id="productId">
-              <div class="form-grid">
-                <div class="field"><label for="productName">Nombre</label><input id="productName" type="text" maxlength="120" placeholder="Ej. Tarjetas de presentación" required></div>
-                <div class="field"><label for="productBadge">Etiqueta (opcional)</label><input id="productBadge" type="text" maxlength="60" placeholder="Ej. Más vendido"></div>
-                <div class="field full"><label for="productDescription">Descripción</label><textarea id="productDescription" rows="2" maxlength="500" placeholder="Describe el producto..."></textarea></div>
-                <div class="field"><label for="productImage">URL de la imagen</label><input id="productImage" type="text" maxlength="600" placeholder="img/producto-tarjetas.svg"></div>
-                <div class="field"><label for="productFile">O subir imagen desde tu PC</label><input id="productFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
-              </div>
-              <div class="form-actions">
-                <button class="btn primary" id="productSubmit" type="submit">Agregar producto</button>
-                <button class="btn ghost" id="productCancel" type="button" hidden>Cancelar edición</button>
-              </div>
-            </form>
+            <div class="panel-head">
+              <div><h2>Productos</h2><p>Gestiona el catálogo del sitio. Puedes subir una imagen o pegar una URL.</p></div>
+              <button class="btn primary" id="productAddBtn" type="button">＋ Agregar producto</button>
+            </div>
             <div class="product-grid" id="productList"></div>
           </section>
 
@@ -262,6 +232,62 @@
       </div>
     </div>
   </div>
+
+  <!-- ===================== EDITOR LATERAL (productos/servicios) ===================== -->
+  <div class="editor-backdrop" id="editorBackdrop" aria-hidden="true"></div>
+  <aside class="editor-drawer" id="editorDrawer" role="dialog" aria-modal="true" aria-labelledby="editorTitle" aria-hidden="true" inert>
+    <div class="editor-head">
+      <div>
+        <span class="editor-kicker" id="editorKicker">Productos</span>
+        <h2 id="editorTitle">Nuevo producto</h2>
+      </div>
+      <button class="editor-close" id="editorClose" type="button" aria-label="Cerrar ventana" title="Cerrar ventana">×</button>
+    </div>
+    <div class="editor-body">
+      <form class="editor-form" id="productForm" novalidate hidden>
+        <input type="hidden" id="productId">
+        <div class="form-grid">
+          <div class="field"><label for="productName">Nombre</label><input id="productName" type="text" maxlength="120" placeholder="Ej. Tarjetas de presentación" required></div>
+          <div class="field"><label for="productBadge">Etiqueta (opcional)</label><input id="productBadge" type="text" maxlength="60" placeholder="Ej. Más vendido"></div>
+          <div class="field full"><label for="productDescription">Descripción</label><textarea id="productDescription" rows="3" maxlength="500" placeholder="Describe el producto..."></textarea></div>
+          <div class="field"><label for="productImage">URL de la imagen</label><input id="productImage" type="text" maxlength="600" placeholder="img/producto-tarjetas.svg"></div>
+          <div class="field"><label for="productFile">O subir imagen desde tu PC</label><input id="productFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn primary" id="productSubmit" type="submit">Guardar producto</button>
+          <button class="btn ghost" id="productCancel" type="button">Cancelar</button>
+        </div>
+      </form>
+
+      <form class="editor-form" id="serviceForm" novalidate hidden>
+        <input type="hidden" id="serviceId">
+        <div class="form-grid">
+          <div class="field"><label for="serviceTitle">Título</label><input id="serviceTitle" type="text" maxlength="100" placeholder="Ej. Impresión digital" required></div>
+          <div class="field">
+            <label for="serviceIcon">Icono</label>
+            <div class="icon-field">
+              <select id="serviceIcon">
+                <option value="digital">Digital</option><option value="offset">Offset</option>
+                <option value="tarjeta">Tarjeta</option><option value="volante">Volante</option>
+                <option value="banner">Banner</option><option value="sello">Sello</option>
+                <option value="etiqueta">Etiqueta</option><option value="afiche">Afiche</option>
+                <option value="laminado">Laminado</option><option value="default">Genérico</option>
+              </select>
+              <span class="icon-preview" id="serviceIconPreview" aria-hidden="true"></span>
+            </div>
+            <small>Vista previa del icono que se mostrará en la tarjeta.</small>
+          </div>
+          <div class="field full"><label for="serviceDescription">Descripción</label><textarea id="serviceDescription" rows="3" maxlength="400" placeholder="Describe brevemente el servicio..."></textarea></div>
+          <div class="field"><label for="serviceImage">URL de la imagen (opcional)</label><input id="serviceImage" type="text" maxlength="600" placeholder="img/tajetas_servicios.png"></div>
+          <div class="field"><label for="serviceFile">O subir foto del servicio</label><input id="serviceFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn primary" id="serviceSubmit" type="submit">Guardar servicio</button>
+          <button class="btn ghost" id="serviceCancel" type="button">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </aside>
 
   <div class="toast-root" id="adminToast" aria-live="polite"></div>
 </body>

@@ -317,6 +317,19 @@ async function handleApi(req, res, pathname) {
     return send(res, 200, { ok: true, path: 'img/uploads/' + filename });
   }
 
+  if (pathname === '/api/upload/delete' && method === 'POST') {
+    if (!authToken(req)) return send(res, 401, { error: 'Sesión expirada.' });
+    const body = await readJson(req);
+    const name = path.basename(String(body.path || '').trim());
+    if (!/^[a-zA-Z0-9._-]+\.(png|jpg|jpeg|webp|gif)$/.test(name)) return send(res, 200, { ok: true, deleted: false });
+    const target = path.join(UPLOAD_DIR, name);
+    if (fs.existsSync(target) && fs.statSync(target).isFile()) {
+      fs.unlinkSync(target);
+      return send(res, 200, { ok: true, deleted: true });
+    }
+    return send(res, 200, { ok: true, deleted: false });
+  }
+
   return send(res, 404, { error: 'Ruta no encontrada.' });
 }
 

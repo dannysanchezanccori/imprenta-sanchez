@@ -258,6 +258,36 @@ const Cloud = (() => {
     return base + '/storage/v1/object/public/' + bucket + '/' + filename;
   }
 
+  async function deleteImage(path) {
+    const value = String(path || '').trim();
+    const baseUrl = base + '/storage/v1/object/public/' + bucket + '/';
+    if (!value.startsWith(baseUrl)) return false;
+    const name = decodeURIComponent(value.slice(baseUrl.length));
+    if (!name || name.includes('..')) return false;
+
+    const token = await validAdminToken();
+    const endpoint = base + '/storage/v1/object/' + bucket + '/' + encodeURIComponent(name);
+    const send = authToken => fetch(endpoint, {
+      method: 'DELETE',
+      headers: { apikey: anonKey, Authorization: 'Bearer ' + authToken }
+    });
+
+    let response = await send(token);
+    if (response.status === 401) {
+      const fresh = await refreshSession();
+      if (fresh) response = await send(fresh);
+    }
+    if (!response.ok && response.status !== 404) {
+      let message = '';
+      try {
+        const data = await response.json();
+        message = data.message || data.error || '';
+      } catch (_) { /* respuesta sin JSON */ }
+      throw new Error(message || 'No se pudo borrar la imagen (' + response.status + ').');
+    }
+    return true;
+  }
+
   async function updatePassword(current, next) {
     const email = sessionStorage.getItem(EMAIL_KEY);
     if (!email) throw new Error('Vuelve a iniciar sesión para cambiar la contraseña.');
@@ -283,6 +313,7 @@ const Cloud = (() => {
     loadAdminData,
     saveState,
     uploadImage,
+    deleteImage,
     updatePassword,
     signIn,
     signOut

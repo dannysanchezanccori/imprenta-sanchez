@@ -643,6 +643,8 @@ async function saveService(event) {
     if (!item.title) { toast('Escribe el título del servicio.', 'error'); return; }
 
     const services = Admin.data.services || [];
+    const previous = id ? services.find(service => service.id === id) : null;
+    const previousImage = previous ? String(previous.image || '') : '';
     if (id) {
       const index = services.findIndex(service => service.id === id);
       if (index >= 0) services[index] = item;
@@ -651,6 +653,11 @@ async function saveService(event) {
     }
     Admin.data.services = services;
     await saveState();
+
+    if (previousImage && previousImage !== item.image) {
+      try { await deleteImage(previousImage); }
+      catch (cleanupErr) { toast('Servicio guardado, pero no se pudo borrar la imagen anterior: ' + cleanupErr.message, 'error'); }
+    }
 
     // La ventana sigue abierta, ahora en modo edición del servicio guardado.
     $('#serviceId').value = item.id;
@@ -677,7 +684,9 @@ function handleServiceAction(event) {
     openEditor('service', service);
   } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el servicio "' + service.title + '"?')) {
     Admin.data.services = Admin.data.services.filter(item => item.id !== id);
-    saveState().catch(err => toast(err.message, 'error'));
+    saveState()
+      .then(() => deleteImage(service.image))
+      .catch(err => toast(err.message, 'error'));
   }
 }
 
@@ -746,11 +755,71 @@ function readFileAsDataUrl(file) {
   });
 }
 
-async function uploadImage(file) {
-  if (Cloud.enabled) return Cloud.uploadImage(file);
+function loadImageElement(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('No se pudo leer la imagen para comprimirla.'));
+    img.src = src;
+  });
+}
+
+async function compressImageFile(file, options = {}) {
+  const maxSize = Math.max(1, Number(options.maxSize) || 1600);
+  const quality = Math.min(1, Math.max(0.1, Number(options.quality) || 0.85));
+  const mime = /^image\/(png|jpeg|webp)$/i.test(file.type) ? file.type : 'image/jpeg';
+  const ext = mime === 'image/png' ? 'png' : (mime === 'image/webp' ? 'webp' : 'jpg');
+
   const dataUrl = await readFileAsDataUrl(file);
+  const img = await loadImageElement(dataUrl);
+  const width = img.naturalWidth || img.width;
+  const height = img.naturalHeight || img.height;
+  if (!width || !height) throw new Error('La imagen no tiene un tamaño válido.');
+
+  const scale = Math.min(1, maxSize / Math.max(width, height));
+  const targetW = Math.max(1, Math.round(width * scale));
+  const targetH = Math.max(1, Math.round(height * scale));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = targetW;
+  canvas.height = targetH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('No se pudo preparar la imagen.');
+  ctx.drawImage(img, 0, 0, targetW, targetH);
+
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+  if (!blob) throw new Error('No se pudo comprimir la imagen.');
+
+  const baseName = String(file.name || 'imagen').replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || 'imagen';
+  const name = baseName + '.' + ext;
+  return new File([blob], name, { type: mime, lastModified: Date.now() });
+}
+
+function isManagedImage(path) {
+  const value = String(path || '').trim();
+  if (!value) return false;
+  if (Cloud.enabled) {
+    const base = String((window.CLOUD_CONFIG && window.CLOUD_CONFIG.url) || '').replace(/\/+$/, '');
+    const bucket = String((window.CLOUD_CONFIG && window.CLOUD_CONFIG.storageBucket) || 'imagenes');
+    return !!base && value.startsWith(base + '/storage/v1/object/public/' + bucket + '/');
+  }
+  return /^img\/uploads\/[a-zA-Z0-9._-]+$/i.test(value);
+}
+
+async function deleteImage(path) {
+  const value = String(path || '').trim();
+  if (!isManagedImage(value)) return false;
+  if (Cloud.enabled) return Cloud.deleteImage(value);
+  await api('/api/upload/delete', { method: 'POST', body: JSON.stringify({ path: value }) });
+  return true;
+}
+
+async function uploadImage(file) {
+  const prepared = await compressImageFile(file, { maxSize: 1600, quality: 0.85 });
+  if (Cloud.enabled) return Cloud.uploadImage(prepared);
+  const dataUrl = await readFileAsDataUrl(prepared);
   const uploaded = await api('/api/upload', {
-    method: 'POST', body: JSON.stringify({ dataUrl })
+    method: 'POST', body: JSON.stringify({ dataUrl, filename: prepared.name })
   });
   return uploaded.path;
 }
@@ -780,6 +849,8 @@ async function saveProduct(event) {
     if (!item.name) { toast('Escribe el nombre del producto.', 'error'); return; }
 
     const products = Admin.data.products || [];
+    const previous = id ? products.find(product => product.id === id) : null;
+    const previousImage = previous ? String(previous.image || '') : '';
     if (id) {
       const index = products.findIndex(product => product.id === id);
       if (index >= 0) products[index] = item;
@@ -788,6 +859,11 @@ async function saveProduct(event) {
     }
     Admin.data.products = products;
     await saveState();
+
+    if (previousImage && previousImage !== item.image) {
+      try { await deleteImage(previousImage); }
+      catch (cleanupErr) { toast('Producto guardado, pero no se pudo borrar la imagen anterior: ' + cleanupErr.message, 'error'); }
+    }
 
     // La ventana sigue abierta, ahora en modo edición del producto guardado.
     $('#productId').value = item.id;
@@ -814,7 +890,9 @@ function handleProductAction(event) {
     openEditor('product', product);
   } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el producto "' + product.name + '"?')) {
     Admin.data.products = Admin.data.products.filter(item => item.id !== id);
-    saveState().catch(err => toast(err.message, 'error'));
+    saveState()
+      .then(() => deleteImage(product.image))
+      .catch(err => toast(err.message, 'error'));
   }
 }
 

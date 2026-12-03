@@ -401,6 +401,18 @@ class Handler(SimpleHTTPRequestHandler):
             (UPLOAD_DIR / filename).write_bytes(buffer)
             return self.send_json(200, {'ok': True, 'path': 'img/uploads/' + filename})
 
+        if path == '/api/upload/delete':
+            if not self.authed():
+                return self.send_json(401, {'error': 'Sesión expirada.'})
+            name = os.path.basename(str(body.get('path') or '').strip())
+            if not re.match(r'^[a-zA-Z0-9._-]+\.(png|jpg|jpeg|webp|gif)$', name):
+                return self.send_json(200, {'ok': True, 'deleted': False})
+            target = UPLOAD_DIR / name
+            if target.exists() and target.is_file():
+                target.unlink()
+                return self.send_json(200, {'ok': True, 'deleted': True})
+            return self.send_json(200, {'ok': True, 'deleted': False})
+
         return self.send_json(404, {'error': 'Ruta no encontrada.'})
 
 

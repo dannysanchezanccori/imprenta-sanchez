@@ -80,7 +80,7 @@ function initTheme() {
     const favicon = $('#siteFavicon');
     if (favicon) favicon.href = LOGO[theme];
     const meta = $('#themeColorMeta');
-    if (meta) meta.content = dark ? '#0b1220' : '#003D8E';
+    if (meta) meta.content = dark ? '#0b1220' : '#0067B1';
 
     if (button) {
       const label = dark ? 'Activar modo claro' : 'Activar modo oscuro';
@@ -263,6 +263,7 @@ function renderServices() {
       image.src = service.image;
       image.alt = service.title || 'Servicio de impresión';
       image.loading = 'lazy';
+      image.decoding = 'async';
       image.onerror = () => { image.remove(); photo.remove(); card.classList.remove('has-image'); };
       photo.appendChild(image);
       card.appendChild(photo);

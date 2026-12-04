@@ -121,10 +121,21 @@ const Cloud = (() => {
     }
   }
 
+  /* Nombres anteriores de las fotos, reemplazadas por versiones WebP más ligeras.
+     Se traducen al leer para que los registros ya guardados en Supabase sigan
+     mostrando la imagen correcta sin necesidad de volver a guardarlos. */
+  const LEGACY_IMAGES = {
+    'img/tajetas_servicios.png': 'img/tajetas_servicios.webp',
+    'img/volante_servicios.png': 'img/volante_servicios.webp',
+    'img/volante_2.jpeg': 'img/volante_2.webp',
+    'img/formato_web.png': 'img/formato_web.webp'
+  };
+
   function stripPosition(rows) {
     return (rows || []).map(row => {
       const clean = { ...row };
       delete clean.position;
+      if (clean.image && LEGACY_IMAGES[clean.image]) clean.image = LEGACY_IMAGES[clean.image];
       return clean;
     });
   }

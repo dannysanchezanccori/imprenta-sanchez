@@ -18,7 +18,7 @@ window.SITE_DATA_DEFAULT = {
       "title": "Impresión digital",
       "description": "Pedidos rápidos, colores nítidos y acabados profesionales para cantidades pequeñas y medianas.",
       "icon": "digital",
-      "image": "img/volante_2.jpeg"
+      "image": "img/volante_2.webp"
     },
     {
       "id": "srv-offset",
@@ -32,14 +32,14 @@ window.SITE_DATA_DEFAULT = {
       "title": "Tarjetas de presentación",
       "description": "Diseños con laminado, mate o brillo que dejan una impresión duradera.",
       "icon": "tarjeta",
-      "image": "img/tajetas_servicios.png"
+      "image": "img/tajetas_servicios.webp"
     },
     {
       "id": "srv-volantes",
       "title": "Volantes y flyers",
       "description": "Difunde tus promociones con piezas livianas, coloridas y listas para repartir.",
       "icon": "volante",
-      "image": "img/volante_servicios.png"
+      "image": "img/volante_servicios.webp"
     },
     {
       "id": "srv-banners",
@@ -61,14 +61,14 @@ window.SITE_DATA_DEFAULT = {
       "id": "prod-tarjetas",
       "name": "Tarjetas de presentación",
       "description": "Couché 300 g con laminado mate o brillo. El detalle que eleva tu marca.",
-      "image": "img/tajetas_servicios.png",
+      "image": "img/tajetas_servicios.webp",
       "badge": "Más vendido"
     },
     {
       "id": "prod-volantes",
       "name": "Volantes promocionales",
       "description": "A todo color, papel bond o couché, en los tamaños que tu campaña necesita.",
-      "image": "img/volante_servicios.png",
+      "image": "img/volante_servicios.webp",
       "badge": "A todo color"
     },
     {

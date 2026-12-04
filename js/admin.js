@@ -116,7 +116,7 @@ function initAdminTheme() {
     const favicon = $('#adminFavicon');
     if (favicon) favicon.href = ADMIN_LOGO[theme];
     const meta = $('#adminThemeColor');
-    if (meta) meta.content = dark ? '#0b1220' : '#003D8E';
+    if (meta) meta.content = dark ? '#0b1220' : '#0067B1';
 
     if (button) {
       const label = dark ? 'Activar modo claro' : 'Activar modo oscuro';

@@ -10,7 +10,7 @@ Sitio web profesional para una imprenta, hecho con **HTML, CSS y JavaScript puro
 
 Haz doble clic en **`index.html`**.
 
-La web se muestra completa usando el archivo `js/data.js` (una instantánea de los datos). Esto funciona incluso sin internet para la estructura, aunque las fuentes de Google y el mapa sí lo requieren. El video del hero es local (`video/video_pagina_web.mp4`); si el navegador bloquea la reproducción automática, se muestra su póster (`img/formato_web.png`).
+La web se muestra completa usando el archivo `js/data.js` (una instant?nea de los datos). Esto funciona incluso sin internet para la estructura, aunque las fuentes de Google y el mapa s? lo requieren. El video del hero es local (`video/hero-compressed.mp4`, versi?n optimizada); mientras carga o si el navegador bloquea la reproducci?n autom?tica, se muestra su p?ster (`img/hero-poster.webp`).
 
 > Al abrir así, las reseñas nuevas se guardan en el navegador y se envían automáticamente la siguiente vez que abras la web con el servidor activo. Si configuras Supabase, se envían a la nube sin depender de `INICIAR.bat`.
 
@@ -58,14 +58,13 @@ IMPRENTA WEB/
 │  ├─ site.js              Carruseles, configurador, reseñas, chatbot y animaciones
 │  └─ admin.js             Lógica del panel de administración
 ├─ img/
-│  ├─ logo.svg             Icono vectorial
-│  ├─ logo_paraclaro.png   Logo azul/dorado (modo claro)
-│  ├─ logo_paraoscuro.png  Logo blanco/dorado (modo oscuro y fondos oscuros)
+?  ?? logo_paraclaro.png   Logo para fondos claros (modo claro)
+?  ?? logo_paraoscuro.png  Logo para fondos oscuros (modo oscuro y fondos oscuros)
 │  ├─ producto-*.svg       Ilustraciones locales del catálogo
-│  ├─ tajetas_servicios.png, volante_servicios.png, volante_2.jpeg  Fotos reales de servicios
+?  ?? tajetas_servicios.webp, volante_servicios.webp, volante_2.webp  Fotos reales de servicios (optimizadas)
 │  └─ uploads/             Imágenes subidas desde el panel (modo local)
 ├─ video/
-│  └─ video_pagina_web.mp4 Video de fondo del hero (31 MB)
+?  ?? hero-compressed.mp4  Video de fondo del hero (2.5 MB, optimizado)
 ├─ backend/
 │  ├─ server.js            Servidor Node.js local (sin dependencias)
 │  ├─ server.py            Servidor Python 3 local (sin frameworks)
@@ -100,12 +99,12 @@ Cada guardado en local actualiza `backend/data.json` y regenera `js/data.js`. Co
 - **Producto:** la lista del configurador se llena solo con los productos dados de alta en **Productos** del panel; al guardar un cambio ahí, la lista se actualiza. Medidas, material y acabado se pueden indicar en los comentarios.
 - **Nuevo pedido:** después de enviar por WhatsApp aparece el botón **Hacer otro pedido**, que limpia el formulario y vuelve al paso 1. El celular es opcional y los campos siguen siendo legibles en modo oscuro.
 - **Carruseles:** en Productos destacados y Reseñas, las flechas son redondas, flotan a mitad de altura en ambos extremos y avanzan **una tarjeta por pulsación**, de izquierda a derecha (o al revés), con una animación lenta y continua; al terminar el recorrido vuelven al inicio. También responden a las flechas del teclado cuando el carrusel tiene el foco.
-- **Panel:** junto a **Reseñas** aparece siempre un contador: en gris cuando no hay pendientes y en dorado con el número cuando hay reseñas por aprobar. Se actualiza automáticamente con el panel abierto. El aviso de desconexión solo se muestra si el servidor realmente no responde. En ventanas estrechas, el menú lateral se abre con ☰ y se cierra con la **X**, tocando fuera o con `Esc`.
+- **Panel:** junto a **Rese?as** aparece siempre un contador: en gris cuando no hay pendientes y resaltado con el n?mero cuando hay rese?as por aprobar. Se actualiza autom?ticamente con el panel abierto. El aviso de desconexi?n solo se muestra si el servidor realmente no responde. En ventanas estrechas, el men? lateral se abre con ? y se cierra con la **X**, tocando fuera o con `Esc`.
 - **Reseñas desde `index.html`:** si la web se abre con doble clic, la reseña se envía directamente al servidor local en cuanto `INICIAR.bat` está activo; si no lo está, queda guardada y se envía sola al volver a la pestaña con el servidor encendido. Siempre llega como **pendiente**.
 - **Mapa:** se construye con `https://www.google.com/maps?q=<dirección>&output=embed`, por lo que no necesita clave de API. Cambiar la dirección en el panel cambia el mapa.
 - **Asistente Printy:** chatbot con nombre propio y dibujo de robot (también en la cabecera del chat). Responde sobre servicios, horarios, ubicación, cotizaciones, pedidos, correo y contacto con los datos vigentes del panel. Los accesos rápidos se pueden arrastrar con el mouse o el dedo y, cuando no caben todos, también se deslizan con una pequeña flecha. Si no sabe, ofrece pasar a WhatsApp. Se cierra con el botón “X”, con `Esc` o desde el mismo botón flotante.
 - **Modo claro/oscuro:** el botón de la cabecera de la web y el del panel cambian el tema y recuerdan la elección en el navegador. El logo y el favicon cambian automáticamente (`logo_paraclaro.png` en claro, `logo_paraoscuro.png` en oscuro). El panel muestra además un mensaje de bienvenida con el usuario y la fecha al entrar.
-- **Colores e iconos:** paleta dorada `#F7BB01` y azul `#003D8E`, tomada del logo. Iconos SVG propios para WhatsApp, Printy, ubicación, correo, horarios y redes sociales.
+- **Colores e iconos:** paleta azul `#0067B1` y rojo `#E1251B`, tomada del logo. Iconos SVG propios para WhatsApp, Printy, ubicaci?n, correo, horarios y redes sociales.
 - **Horarios:** se muestran en formato de 12 horas (a.m. / p.m.), editables desde **Datos del negocio**.
 - **Seguridad:** en local, contraseña cifrada con PBKDF2-HMAC-SHA256 (120.000 iteraciones), sesiones con token aleatorio de 8 horas y límite de intentos. En la nube, el login lo gestiona **Supabase Auth** y el acceso a datos se controla con **RLS**; la clave `service_role` nunca se usa en el navegador.
 - **Imágenes subidas:** en local se guardan en `img/uploads/`; en GitHub Pages se suben al bucket público `imagenes` de Supabase Storage. Se aceptan PNG, JPG, WebP y GIF de hasta 4 MB.

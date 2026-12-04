@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin/
+
+Sitemap: https://dannysanchezanccori.github.io/imprenta-sanchez/sitemap.xml

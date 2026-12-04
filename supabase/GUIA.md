@@ -84,13 +84,13 @@ Para volver al modo local, cambia `enabled` a `false`.
 
 `setup.sql` crea:
 
-- `site_settings`: datos del negocio.
+- `site_settings`: datos del negocio y preguntas frecuentes (fila `faqs`).
 - `services` y `products`: catálogo.
 - `reviews`: reseñas con estado `pending`, `approved` o `rejected`.
 - Políticas RLS: el público solo lee reseñas aprobadas y solo puede enviar pendientes; el panel autenticado puede editar todo.
 - El bucket público `imagenes` para las fotos que subas desde el panel.
 
-`seed.sql` carga los 6 servicios, 6 productos y 2 reseñas aprobados que ya tiene tu sitio. No sobrescribe datos si ya existen.
+`seed.sql` carga los 6 servicios, 6 productos, 2 reseñas aprobadas y las preguntas frecuentes iniciales que ya tiene tu sitio. No sobrescribe datos si ya existen.
 
 ---
 

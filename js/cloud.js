@@ -140,6 +140,27 @@ const Cloud = (() => {
     });
   }
 
+  /* Las preguntas frecuentes se guardan en la tabla site_settings con id "faqs"
+     para no necesitar una tabla adicional. El valor puede ser una lista o un
+     objeto { items: [...] }. Si la fila aún no existe se usan las preguntas
+     incluidas en js/data.js. */
+  function normalizeFaqs(value) {
+    if (value == null) return null;
+    const items = Array.isArray(value) ? value : value.items;
+    if (!Array.isArray(items)) return [];
+    return items
+      .filter(item => item && item.question && item.answer)
+      .map((item, index) => ({
+        id: String(item.id || 'faq-' + (index + 1)),
+        question: String(item.question),
+        answer: String(item.answer)
+      }));
+  }
+
+  function fallbackFaqs() {
+    return normalizeFaqs((window.SITE_DATA_DEFAULT || {}).faqs) || [];
+  }
+
   async function ping() {
     if (!enabled) return false;
     try {
@@ -153,8 +174,9 @@ const Cloud = (() => {
   /* --------------------------- Web pública --------------------------- */
 
   async function publicData() {
-    const [settingsRows, services, products, reviews] = await Promise.all([
+    const [settingsRows, faqRows, services, products, reviews] = await Promise.all([
       request('/rest/v1/site_settings?select=value&id=' + eq('main'), { token: null }),
+      request('/rest/v1/site_settings?select=value&id=' + eq('faqs'), { token: null }),
       request('/rest/v1/services?select=id,title,description,icon,image,position&order=position.asc,id.asc', { token: null }),
       request('/rest/v1/products?select=id,name,description,image,badge,position&order=position.asc,id.asc', { token: null }),
       request('/rest/v1/reviews?select=id,name,text,rating,status,date&status=' + eq('approved') + '&order=date.desc', { token: null })
@@ -165,7 +187,8 @@ const Cloud = (() => {
       settings,
       services: stripPosition(services),
       products: stripPosition(products),
-      reviews: reviews || []
+      reviews: reviews || [],
+      faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs()
     };
   }
 
@@ -188,8 +211,9 @@ const Cloud = (() => {
   /* ----------------------------- Panel ------------------------------- */
 
   async function loadAdminData() {
-    const [settingsRows, services, products, reviews] = await Promise.all([
+    const [settingsRows, faqRows, services, products, reviews] = await Promise.all([
       adminRequest('/rest/v1/site_settings?select=value&id=' + eq('main')),
+      adminRequest('/rest/v1/site_settings?select=value&id=' + eq('faqs')),
       adminRequest('/rest/v1/services?select=id,title,description,icon,image,position&order=position.asc,id.asc'),
       adminRequest('/rest/v1/products?select=id,name,description,image,badge,position&order=position.asc,id.asc'),
       adminRequest('/rest/v1/reviews?select=id,name,text,rating,status,date&order=date.desc')
@@ -201,6 +225,7 @@ const Cloud = (() => {
       services: stripPosition(services),
       products: stripPosition(products),
       reviews: reviews || [],
+      faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs(),
       admin: { username: email ? email.split('@')[0] : 'Administrador', email }
     };
   }
@@ -226,6 +251,11 @@ const Cloud = (() => {
     await adminRequest('/rest/v1/site_settings', {
       method: 'POST',
       body: { id: 'main', value: payload.settings || {} },
+      prefer: 'resolution=merge-duplicates,return=minimal'
+    });
+    await adminRequest('/rest/v1/site_settings', {
+      method: 'POST',
+      body: { id: 'faqs', value: { items: payload.faqs || [] } },
       prefer: 'resolution=merge-duplicates,return=minimal'
     });
     await syncTable('services', payload.services, baseline && baseline.services,

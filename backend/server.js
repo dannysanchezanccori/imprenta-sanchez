@@ -49,7 +49,7 @@ function defaultData() {
       hours: 'Lunes a viernes, 9:00 – 19:00 · Sábados, 9:00 – 13:00',
       facebook: '', instagram: '', tiktok: ''
     },
-    services: [], products: [], reviews: [],
+    services: [], products: [], reviews: [], faqs: [],
     admin: { ...SEED_ADMIN }
   };
 }
@@ -60,7 +60,8 @@ function publicData(data) {
     settings: { ...data.settings },
     services: data.services.map(s => ({ ...s })),
     products: data.products.map(p => ({ ...p })),
-    reviews: data.reviews.filter(r => r.status === 'approved').map(r => ({ ...r }))
+    reviews: data.reviews.filter(r => r.status === 'approved').map(r => ({ ...r })),
+    faqs: (data.faqs || []).map(f => ({ ...f }))
   };
 }
 
@@ -84,6 +85,7 @@ function loadData() {
     const data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
     if (!data.settings || !Array.isArray(data.services) || !Array.isArray(data.products) ||
         !Array.isArray(data.reviews) || !data.admin) throw new Error('estructura inválida');
+    if (!Array.isArray(data.faqs)) data.faqs = [];
     return data;
   } catch (err) {
     console.error('[AVISO] data.json no válido; se crean datos iniciales:', err.message);
@@ -207,7 +209,13 @@ function normalizeState(body, previous) {
     date: str(r.date || new Date().toISOString(), 40)
   })).filter(r => r.text) : previous.reviews;
 
-  return { settings, services, products, reviews, admin: previous.admin };
+  const faqs = Array.isArray(body.faqs) ? body.faqs.slice(0, 100).map(f => ({
+    id: str(f.id || crypto.randomUUID(), 80),
+    question: str(f.question, 160),
+    answer: str(f.answer, 1200)
+  })).filter(f => f.question && f.answer) : (previous.faqs || []);
+
+  return { settings, services, products, reviews, faqs, admin: previous.admin };
 }
 
 /* --------------------------------- API --------------------------------- */

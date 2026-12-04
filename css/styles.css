@@ -397,6 +397,25 @@ html[data-theme="dark"] .eyebrow { color: #ffb3ae; }
 .form-note { font-size: .82rem; color: var(--muted); margin-top: 10px; min-height: 20px; }
 .form-note.ok { color: #087443; font-weight: 700; }
 
+/* --------------------------- Preguntas frecuentes ------------------------ */
+.faq-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: 56px; align-items: start; }
+.faq-intro { position: sticky; top: 104px; margin-bottom: 0; }
+.faq-intro .btn { margin-top: 24px; }
+.faq-list { display: flex; flex-direction: column; gap: 12px; }
+.faq-item { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-sm); overflow: hidden; transition: border-color .3s ease-in-out, box-shadow .3s ease-in-out; }
+.faq-item:hover { border-color: var(--blue); }
+.faq-item[open] { border-color: var(--blue); box-shadow: var(--shadow); }
+.faq-question { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 19px 22px; cursor: pointer; list-style: none; color: var(--ink); font-size: .97rem; font-weight: 700; }
+.faq-question::-webkit-details-marker { display: none; }
+.faq-question::marker { content: ''; }
+.faq-question:focus-visible { outline: 3px solid color-mix(in srgb, var(--blue) 45%, transparent); outline-offset: -3px; border-radius: 14px; }
+.faq-icon { flex: 0 0 28px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-soft); color: var(--blue); font-size: 1.12rem; font-weight: 700; line-height: 1; transition: transform .3s var(--ease), background-color .3s, color .3s; }
+.faq-item[open] .faq-icon { transform: rotate(45deg); background: var(--accent); color: #fff; }
+.faq-answer { padding: 0 22px 21px; }
+.faq-answer p { color: var(--slate); font-size: .91rem; line-height: 1.7; }
+.faq-item[open] .faq-answer { animation: faqIn .3s var(--ease); }
+@keyframes faqIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: none; } }
+
 /* ------------------------------- Ubicación ------------------------------- */
 .location-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 26px; align-items: stretch; }
 .map-frame { border-radius: var(--radius-lg); overflow: hidden; min-height: 430px; box-shadow: var(--shadow); border: 1px solid var(--line); background: var(--blue-soft); }
@@ -536,6 +555,8 @@ html[data-theme="dark"] .site-footer { background: #070e1b; }
   .about-grid { grid-template-columns: 1fr; gap: 44px; }
   .review-card { flex-basis: calc((100% - 22px) / 2); }
   .review-form-wrap { grid-template-columns: 1fr; gap: 22px; }
+  .faq-grid { grid-template-columns: 1fr; gap: 30px; }
+  .faq-intro { position: static; }
   .location-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
@@ -562,6 +583,8 @@ html[data-theme="dark"] .site-footer { background: #070e1b; }
   .order-actions { flex-wrap: wrap; }
   .order-actions .btn { flex: 1; }
   .review-form-wrap { padding: 24px 20px; }
+  .faq-question { padding: 17px 18px; font-size: .92rem; }
+  .faq-answer { padding: 0 18px 19px; }
   .footer-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
   .footer-about { grid-column: 1 / -1; }
   .map-frame, .map-frame iframe { min-height: 320px; }

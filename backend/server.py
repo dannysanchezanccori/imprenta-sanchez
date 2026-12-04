@@ -60,7 +60,7 @@ def default_data():
             'hours': 'Lunes a viernes, 9:00 – 19:00 · Sábados, 9:00 – 13:00',
             'facebook': '', 'instagram': '', 'tiktok': ''
         },
-        'services': [], 'products': [], 'reviews': [],
+        'services': [], 'products': [], 'reviews': [], 'faqs': [],
         'admin': dict(SEED_ADMIN)
     }
 
@@ -71,7 +71,8 @@ def public_data(data):
         'settings': dict(data['settings']),
         'services': [dict(s) for s in data['services']],
         'products': [dict(p) for p in data['products']],
-        'reviews': [dict(r) for r in data['reviews'] if r.get('status') == 'approved']
+        'reviews': [dict(r) for r in data['reviews'] if r.get('status') == 'approved'],
+        'faqs': [dict(f) for f in data.get('faqs', [])]
     }
 
 
@@ -96,6 +97,8 @@ def load_data():
         for key in ('settings', 'services', 'products', 'reviews', 'admin'):
             if key not in data:
                 raise ValueError('estructura inválida')
+        if not isinstance(data.get('faqs'), list):
+            data['faqs'] = []
         return data
     except Exception as exc:
         print('[AVISO] data.json no válido; se crean datos iniciales:', exc)
@@ -189,8 +192,24 @@ def normalize_state(body, previous):
     else:
         reviews = previous['reviews']
 
+    if isinstance(body.get('faqs'), list):
+        faqs = []
+        for item in body['faqs'][:100]:
+            if not isinstance(item, dict):
+                continue
+            question = text(item.get('question'), 160)
+            answer = text(item.get('answer'), 1200)
+            if question and answer:
+                faqs.append({
+                    'id': text(item.get('id') or secrets.token_hex(8), 80),
+                    'question': question,
+                    'answer': answer
+                })
+    else:
+        faqs = previous.get('faqs', [])
+
     return {'settings': settings, 'services': services, 'products': products,
-            'reviews': reviews, 'admin': previous['admin']}
+            'reviews': reviews, 'faqs': faqs, 'admin': previous['admin']}
 
 
 # --------------------------------- Servidor ---------------------------------

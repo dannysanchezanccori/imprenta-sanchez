@@ -3,7 +3,7 @@
     "brand": "Imprenta Sanchez",
     "slogan": "Tu idea, impresa con excelencia.",
     "whatsapp": "984508211",
-    "email": "",
+    "email": "imprentasannchez@gmail.com",
     "address": "Tres Cruces de Oro 486 – Centro Comercial La Frontera, Int. 104",
     "hours": "Lunes a viernes, 9:00 a.m. – 7:00 p.m. · Sábados, 9:00 a.m. – 1:00 p.m.",
     "facebook": "",
@@ -114,6 +114,38 @@
       "text": "Buena atención, colores muy fieles al diseño y precios justos. Recomiendo la imprenta.",
       "status": "approved",
       "date": "2026-10-03T15:30:00.000Z"
+    }
+  ],
+  "faqs": [
+    {
+      "id": "faq-pedido",
+      "question": "¿Cómo puedo hacer un pedido?",
+      "answer": "Elige el producto en «Arma tu pedido», indica la cantidad y los detalles, y envía el resumen por WhatsApp. También puedes escribirnos directamente y te ayudamos a cotizar."
+    },
+    {
+      "id": "faq-archivo",
+      "question": "¿Qué archivo debo enviar para imprimir?",
+      "answer": "Lo ideal es un PDF, JPG o PNG en alta resolución (300 dpi) y con los márgenes de seguridad incluidos. Si tu diseño está en otro formato, escríbenos y lo revisamos antes de imprimir."
+    },
+    {
+      "id": "faq-cantidad",
+      "question": "¿Trabajan cantidades pequeñas?",
+      "answer": "Sí. En impresión digital podemos hacer tirajes cortos. Para offset y trabajos de gran formato, el mínimo depende del producto y del acabado; consúltanos y te damos la opción que más te convenga."
+    },
+    {
+      "id": "faq-tiempo",
+      "question": "¿Cuánto tarda un pedido?",
+      "answer": "Depende del producto, la cantidad y los acabados. Los trabajos digitales suelen estar listos en pocos días hábiles; los de gran formato y offset se coordinan al confirmar el pedido."
+    },
+    {
+      "id": "faq-recojo",
+      "question": "¿Puedo recoger mi pedido en el local?",
+      "answer": "Sí. Coordinamos el recojo en nuestro local. Si necesitas envío o delivery, escríbenos por WhatsApp con tu ubicación y revisamos la mejor opción."
+    },
+    {
+      "id": "faq-cotizacion",
+      "question": "¿Cómo pido una cotización?",
+      "answer": "Completa el configurador de pedido o escríbenos por WhatsApp con el producto, la cantidad, las medidas, el material y la fecha en que lo necesitas. La cotización no tiene ningún compromiso."
     }
   ],
   "admin": {

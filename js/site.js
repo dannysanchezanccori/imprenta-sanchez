@@ -46,7 +46,9 @@ const ICONS = {
 /* ------------------------------- Utilidades ------------------------------ */
 
 function waUrl(number, message) {
-  const digits = String(number || '').replace(/\D/g, '');
+  let digits = String(number || '').replace(/\D/g, '');
+  // Los números de Perú tienen 9 dígitos; wa.me necesita el código de país.
+  if (digits.length === 9) digits = '51' + digits;
   return 'https://wa.me/' + digits + (message ? '?text=' + encodeURIComponent(message) : '');
 }
 
@@ -164,6 +166,7 @@ function renderAll() {
   renderServices();
   renderProducts();
   renderReviews();
+  renderFaqs();
   fillOrderProducts();
 }
 
@@ -181,7 +184,7 @@ function applySettings() {
   });
 
   const welcome = 'Hola, quisiera información sobre sus servicios.';
-  ['heroWhatsapp', 'contactWhatsapp', 'footerWhatsapp', 'waFloat'].forEach(id => {
+  ['heroWhatsapp', 'contactWhatsapp', 'footerWhatsapp', 'waFloat', 'faqWhatsapp'].forEach(id => {
     const element = document.getElementById(id);
     if (element) element.href = waUrl(s.whatsapp, id === 'heroWhatsapp' ? welcome : '');
   });
@@ -389,6 +392,74 @@ function renderReviews() {
     card.append(stars, text, author);
     track.appendChild(card);
   });
+}
+
+/* -------------------------- Preguntas frecuentes ------------------------- */
+
+function renderFaqs() {
+  const list = $('#faqList');
+  const section = $('#preguntas');
+  if (!list) return;
+
+  const faqs = (App.data.faqs || [])
+    .filter(faq => faq && faq.question && faq.answer);
+
+  list.innerHTML = '';
+  if (!faqs.length) {
+    if (section) section.hidden = true;
+    const oldData = document.getElementById('faqStructuredData');
+    if (oldData) oldData.remove();
+    return;
+  }
+  if (section) section.hidden = false;
+
+  faqs.forEach((faq, index) => {
+    const item = document.createElement('details');
+    item.className = 'faq-item';
+    // La primera queda abierta para mostrar de inmediato cómo funciona.
+    if (index === 0) item.open = true;
+
+    const summary = document.createElement('summary');
+    summary.className = 'faq-question';
+    const question = document.createElement('span');
+    question.textContent = faq.question;
+    const icon = document.createElement('span');
+    icon.className = 'faq-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = '+';
+    summary.append(question, icon);
+
+    const answer = document.createElement('div');
+    answer.className = 'faq-answer';
+    const paragraph = document.createElement('p');
+    paragraph.textContent = faq.answer;
+    answer.appendChild(paragraph);
+
+    item.append(summary, answer);
+    list.appendChild(item);
+  });
+
+  renderFaqStructuredData(faqs);
+}
+
+function renderFaqStructuredData(faqs) {
+  const previous = document.getElementById('faqStructuredData');
+  if (previous) previous.remove();
+  if (!faqs.length) return;
+
+  const script = document.createElement('script');
+  script.type = 'application/ld+json';
+  script.id = 'faqStructuredData';
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map(faq => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer }
+    }))
+  }).replace(/</g, '\\u003c');
+  document.head.appendChild(script);
 }
 
 /* ------------------------------- Carruseles ------------------------------ */

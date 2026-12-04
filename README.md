@@ -45,6 +45,8 @@ Edita `set PORT=3000` en `INICIAR.bat` y usa el mismo número en `backend/server
 ```
 IMPRENTA WEB/
 ├─ index.html              Web pública
+├─ robots.txt              Reglas para buscadores (admin excluido)
+├─ sitemap.xml             Mapa del sitio para Google
 ├─ INICIAR.bat             Iniciador automático del servidor local
 ├─ README.md               Esta guía
 ├─ .nojekyll               Evita que GitHub Pages ignore archivos/carpetas
@@ -86,6 +88,7 @@ IMPRENTA WEB/
 | **Datos del negocio** | Nombre, slogan, WhatsApp, correo, dirección, horarios y redes sociales. Se refleja en el hero, botón flotante, chatbot, configurador, mapa, contacto y footer. |
 | **Servicios** | Crear, editar y eliminar tarjetas de servicios, con icono, descripción y foto (URL o subida desde el PC). |
 | **Productos** | Crear, editar y eliminar productos con nombre, descripción, etiqueta e imagen (subida desde el PC o URL). |
+| **Preguntas frecuentes** | Crear, editar y eliminar preguntas y respuestas. Se muestran en la web como acordeón y también se incluyen en los datos estructurados de Google. |
 | **Reseñas** | Las nuevas llegan como **pendientes**. Puedes aprobarlas (se publican), rechazarlas o eliminarlas. |
 | **Seguridad** | Cambio de contraseña con verificación de la actual. |
 
@@ -95,7 +98,9 @@ Cada guardado en local actualiza `backend/data.json` y regenera `js/data.js`. Co
 
 ## 4. Detalles de funcionamiento
 
-- **WhatsApp:** todos los enlaces usan `https://wa.me/` con el número configurado. El configurador tiene 4 pasos —producto, cantidad, comentarios y datos del cliente— y arma el mensaje con esa información. En **Visítanos o escríbenos** ya no aparece el botón grande de WhatsApp; el número sigue como enlace en Datos de contacto, footer y botón flotante.
+- **WhatsApp:** todos los enlaces usan `https://wa.me/` con el número configurado. Si el número tiene 9 dígitos se agrega automáticamente el código de Perú (`51`). El configurador tiene 4 pasos —producto, cantidad, comentarios y datos del cliente— y arma el mensaje con esa información. En **Visítanos o escríbenos** ya no aparece el botón grande de WhatsApp; el número sigue como enlace en Datos de contacto, footer y botón flotante.
+- **Preguntas frecuentes:** se editan en la pestaña **Preguntas frecuentes** del panel. En Supabase se guardan dentro de `site_settings` (fila `faqs`) para no necesitar una tabla extra; si esa fila no existe, la web usa las preguntas incluidas en `js/data.js`.
+- **SEO:** la página incluye título, descripción, Open Graph/Twitter, `robots.txt`, `sitemap.xml` y datos estructurados `LocalBusiness` y `FAQPage` para Google.
 - **Producto:** la lista del configurador se llena solo con los productos dados de alta en **Productos** del panel; al guardar un cambio ahí, la lista se actualiza. Medidas, material y acabado se pueden indicar en los comentarios.
 - **Nuevo pedido:** después de enviar por WhatsApp aparece el botón **Hacer otro pedido**, que limpia el formulario y vuelve al paso 1. El celular es opcional y los campos siguen siendo legibles en modo oscuro.
 - **Carruseles:** en Productos destacados y Reseñas, las flechas son redondas, flotan a mitad de altura en ambos extremos y avanzan **una tarjeta por pulsación**, de izquierda a derecha (o al revés), con una animación lenta y continua; al terminar el recorrido vuelven al inicio. También responden a las flechas del teclado cuando el carrusel tiene el foco.

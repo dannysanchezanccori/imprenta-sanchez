@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../css/admin.css">
+  <script src="../js/data.js"></script>
   <script src="../js/cloud-config.js"></script>
   <script src="../js/cloud.js"></script>
   <script src="../js/admin.js" defer></script>
@@ -44,6 +45,7 @@
         <button type="button" class="side-link" data-tab="negocio"><span>◈</span> Datos del negocio</button>
         <button type="button" class="side-link" data-tab="servicios"><span>✦</span> Servicios</button>
         <button type="button" class="side-link" data-tab="productos"><span>▤</span> Productos</button>
+        <button type="button" class="side-link" data-tab="faqs"><span>?</span> Preguntas frecuentes</button>
         <button type="button" class="side-link" data-tab="resenas"><span>★</span> Reseñas <span class="side-badge" id="pendingReviewsBadge" title="Reseñas pendientes de aprobación">0</span></button>
         <button type="button" class="side-link" data-tab="seguridad"><span>⚿</span> Seguridad</button>
       </nav>
@@ -124,6 +126,7 @@
                 <div class="quick-actions">
                   <button class="btn ghost" type="button" data-go="productos" data-new="product">+ Nuevo producto</button>
                   <button class="btn ghost" type="button" data-go="servicios" data-new="service">+ Nuevo servicio</button>
+                  <button class="btn ghost" type="button" data-go="faqs" data-new="faq">+ Nueva pregunta frecuente</button>
                   <button class="btn ghost" type="button" data-go="resenas">Revisar reseñas</button>
                 </div>
               </div>
@@ -198,6 +201,15 @@
               <button class="btn primary" id="productAddBtn" type="button">＋ Agregar producto</button>
             </div>
             <div class="product-grid" id="productList"></div>
+          </section>
+
+          <!-- Preguntas frecuentes -->
+          <section class="panel" data-panel="faqs" hidden>
+            <div class="panel-head">
+              <div><h2>Preguntas frecuentes</h2><p>Se muestran en la web para resolver dudas antes de que el cliente escriba. Puedes editarlas o reordenarlas eliminando y volviendo a crear.</p></div>
+              <button class="btn primary" id="faqAddBtn" type="button">＋ Agregar pregunta</button>
+            </div>
+            <div class="list" id="faqList"></div>
           </section>
 
           <!-- Reseñas -->
@@ -284,6 +296,18 @@
         <div class="form-actions">
           <button class="btn primary" id="serviceSubmit" type="submit">Guardar servicio</button>
           <button class="btn ghost" id="serviceCancel" type="button">Cancelar</button>
+        </div>
+      </form>
+
+      <form class="editor-form" id="faqForm" novalidate hidden>
+        <input type="hidden" id="faqId">
+        <div class="form-grid">
+          <div class="field full"><label for="faqQuestion">Pregunta</label><input id="faqQuestion" type="text" maxlength="160" placeholder="Ej. ¿Cuánto tarda un pedido?" required></div>
+          <div class="field full"><label for="faqAnswer">Respuesta</label><textarea id="faqAnswer" rows="6" maxlength="1200" placeholder="Escribe una respuesta clara y breve..." required></textarea></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn primary" id="faqSubmit" type="submit">Guardar pregunta</button>
+          <button class="btn ghost" id="faqCancel" type="button">Cancelar</button>
         </div>
       </form>
     </div>

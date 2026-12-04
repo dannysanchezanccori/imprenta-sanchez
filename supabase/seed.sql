@@ -2,7 +2,13 @@
 -- Se ejecuta después de setup.sql. on conflict do nothing: no sobrescribe cambios posteriores.
 
 insert into public.site_settings (id, value) values
-  ('main', '{"brand": "Imprenta Sanchez", "slogan": "Tu idea, impresa con excelencia.", "whatsapp": "984508211", "email": "", "address": "Tres Cruces de Oro 486 – Centro Comercial La Frontera, Int. 104", "hours": "Lunes a viernes, 9:00 a.m. – 7:00 p.m. · Sábados, 9:00 a.m. – 1:00 p.m.", "facebook": "", "instagram": "", "tiktok": ""}'::jsonb)
+  ('main', '{"brand": "Imprenta Sanchez", "slogan": "Tu idea, impresa con excelencia.", "whatsapp": "984508211", "email": "imprentasannchez@gmail.com", "address": "Tres Cruces de Oro 486 – Centro Comercial La Frontera, Int. 104", "hours": "Lunes a viernes, 9:00 a.m. – 7:00 p.m. · Sábados, 9:00 a.m. – 1:00 p.m.", "facebook": "", "instagram": "", "tiktok": ""}'::jsonb)
+on conflict (id) do nothing;
+
+-- Preguntas frecuentes: se guardan en site_settings para no necesitar otra tabla.
+-- Si la fila no existe, la web usa las preguntas incluidas en js/data.js.
+insert into public.site_settings (id, value) values
+  ('faqs', '{"items": [{"id": "faq-pedido", "question": "¿Cómo puedo hacer un pedido?", "answer": "Elige el producto en «Arma tu pedido», indica la cantidad y los detalles, y envía el resumen por WhatsApp. También puedes escribirnos directamente y te ayudamos a cotizar."}, {"id": "faq-archivo", "question": "¿Qué archivo debo enviar para imprimir?", "answer": "Lo ideal es un PDF, JPG o PNG en alta resolución (300 dpi) y con los márgenes de seguridad incluidos. Si tu diseño está en otro formato, escríbenos y lo revisamos antes de imprimir."}, {"id": "faq-cantidad", "question": "¿Trabajan cantidades pequeñas?", "answer": "Sí. En impresión digital podemos hacer tirajes cortos. Para offset y trabajos de gran formato, el mínimo depende del producto y del acabado; consúltanos y te damos la opción que más te convenga."}, {"id": "faq-tiempo", "question": "¿Cuánto tarda un pedido?", "answer": "Depende del producto, la cantidad y los acabados. Los trabajos digitales suelen estar listos en pocos días hábiles; los de gran formato y offset se coordinan al confirmar el pedido."}, {"id": "faq-recojo", "question": "¿Puedo recoger mi pedido en el local?", "answer": "Sí. Coordinamos el recojo en nuestro local. Si necesitas envío o delivery, escríbenos por WhatsApp con tu ubicación y revisamos la mejor opción."}, {"id": "faq-cotizacion", "question": "¿Cómo pido una cotización?", "answer": "Completa el configurador de pedido o escríbenos por WhatsApp con el producto, la cantidad, las medidas, el material y la fecha en que lo necesitas. La cotización no tiene ningún compromiso."}]}'::jsonb)
 on conflict (id) do nothing;
 
 insert into public.services (id, title, description, icon, image, position) values

@@ -44,6 +44,7 @@ const PAGE_TEXT = {
   negocio: ['Datos del negocio', 'La información se refleja en toda laweb'],
   servicios: ['Servicios', 'Gestiona lo que ofrece tu imprenta'],
   productos: ['Productos', 'Administra el catálogo público'],
+  faqs: ['Preguntas frecuentes', 'Edita las dudas que se muestran en la web'],
   resenas: ['Reseñas', 'Aprueba o rechaza los comentarios recibidos'],
   seguridad: ['Seguridad', 'Protege el acceso a tu panel']
 };
@@ -193,10 +194,12 @@ function bindEvents() {
     selectTab(button.dataset.go);
     if (button.dataset.new === 'product') openEditor('product');
     if (button.dataset.new === 'service') openEditor('service');
+    if (button.dataset.new === 'faq') openEditor('faq');
   }));
 
   $('#serviceAddBtn').addEventListener('click', () => openEditor('service'));
   $('#productAddBtn').addEventListener('click', () => openEditor('product'));
+  $('#faqAddBtn').addEventListener('click', () => openEditor('faq'));
   $('#editorClose').addEventListener('click', closeEditor);
   $('#editorBackdrop').addEventListener('click', closeEditor);
   $('#serviceIcon').addEventListener('change', updateServiceIconPreview);
@@ -209,10 +212,13 @@ function bindEvents() {
   $('#serviceCancel').addEventListener('click', closeEditor);
   $('#productForm').addEventListener('submit', saveProduct);
   $('#productCancel').addEventListener('click', closeEditor);
+  $('#faqForm').addEventListener('submit', saveFaq);
+  $('#faqCancel').addEventListener('click', closeEditor);
   $('#passwordForm').addEventListener('submit', changePassword);
 
   $('#serviceList').addEventListener('click', handleServiceAction);
   $('#productList').addEventListener('click', handleProductAction);
+  $('#faqList').addEventListener('click', handleFaqAction);
   $('#reviewList').addEventListener('click', handleReviewAction);
   $('#reviewFilters').addEventListener('click', event => {
     const button = event.target.closest('[data-filter]');
@@ -226,17 +232,24 @@ function bindEvents() {
 
 function openEditor(kind, item = null) {
   const isProduct = kind === 'product';
+  const isFaq = kind === 'faq';
+  const isService = !isProduct && !isFaq;
   const drawer = $('#editorDrawer');
   const backdrop = $('#editorBackdrop');
 
   $('#productForm').hidden = !isProduct;
-  $('#serviceForm').hidden = isProduct;
-  $('#editorKicker').textContent = isProduct ? 'Productos' : 'Servicios';
-  $('#editorTitle').textContent = (item ? 'Editar ' : 'Nuevo ') + (isProduct ? 'producto' : 'servicio');
+  $('#serviceForm').hidden = !isService;
+  $('#faqForm').hidden = !isFaq;
+  $('#editorKicker').textContent = isProduct ? 'Productos' : isFaq ? 'Preguntas frecuentes' : 'Servicios';
+  $('#editorTitle').textContent = (item ? 'Editar ' : 'Nuevo ') +
+    (isProduct ? 'producto' : isFaq ? 'pregunta frecuente' : 'servicio');
 
   if (isProduct) {
     if (item) fillProductForm(item);
     else resetProductForm();
+  } else if (isFaq) {
+    if (item) fillFaqForm(item);
+    else resetFaqForm();
   } else if (item) {
     fillServiceForm(item);
   } else {
@@ -252,7 +265,7 @@ function openEditor(kind, item = null) {
   document.body.classList.add('drawer-open');
 
   setTimeout(() => {
-    const field = isProduct ? $('#productName') : $('#serviceTitle');
+    const field = isProduct ? $('#productName') : isFaq ? $('#faqQuestion') : $('#serviceTitle');
     if (field && drawer.classList.contains('is-open')) field.focus();
   }, 320);
 }
@@ -417,6 +430,7 @@ async function loadAdmin() {
   if (Cloud.enabled) {
     try {
       const data = await Cloud.loadAdminData();
+      if (!Array.isArray(data.faqs)) data.faqs = [];
       Admin.data = data;
       Admin.baseline = JSON.parse(JSON.stringify(data));
       Admin.email = (data.admin && data.admin.email) || Admin.email;
@@ -433,6 +447,7 @@ async function loadAdmin() {
   }
   try {
     const data = await api('/api/admin');
+    if (!Array.isArray(data.faqs)) data.faqs = [];
     Admin.data = data;
     Admin.baseline = JSON.parse(JSON.stringify(data));
     Admin.online = true;
@@ -463,6 +478,7 @@ function renderAll() {
   renderBusiness();
   renderServices();
   renderProducts();
+  renderFaqs();
   renderReviews();
 }
 
@@ -471,7 +487,8 @@ async function saveState() {
     settings: Admin.data.settings,
     services: Admin.data.services,
     products: Admin.data.products,
-    reviews: Admin.data.reviews
+    reviews: Admin.data.reviews,
+    faqs: Admin.data.faqs
   };
   if (Cloud.enabled) await Cloud.saveState(payload, Admin.baseline);
   else await api('/api/save', { method: 'POST', body: JSON.stringify(payload) });
@@ -893,6 +910,111 @@ function handleProductAction(event) {
     saveState()
       .then(() => deleteImage(product.image))
       .catch(err => toast(err.message, 'error'));
+  }
+}
+
+/* --------------------------- Preguntas frecuentes ------------------------ */
+
+function renderFaqs() {
+  const list = $('#faqList');
+  list.innerHTML = '';
+  if (!(Admin.data.faqs || []).length) {
+    list.innerHTML = '<div class="empty-state">Todavía no hay preguntas frecuentes. Agrega la primera con el botón «Agregar pregunta».</div>';
+    return;
+  }
+
+  Admin.data.faqs.forEach(faq => {
+    const row = document.createElement('article');
+    row.className = 'list-row';
+
+    const icon = document.createElement('span');
+    icon.className = 'row-icon';
+    icon.textContent = '?';
+
+    const main = document.createElement('div');
+    main.className = 'row-main';
+    const question = document.createElement('h3');
+    question.textContent = faq.question;
+    const answer = document.createElement('p');
+    answer.textContent = faq.answer;
+    main.append(question, answer);
+
+    const actions = document.createElement('div');
+    actions.className = 'row-actions';
+    actions.append(
+      makeButton('Editar', 'ghost', 'edit', faq.id),
+      makeButton('Eliminar', 'danger', 'delete', faq.id)
+    );
+
+    row.append(icon, main, actions);
+    list.appendChild(row);
+  });
+}
+
+function resetFaqForm() {
+  $('#faqForm').reset();
+  $('#faqId').value = '';
+  $('#faqSubmit').textContent = 'Guardar pregunta';
+}
+
+function fillFaqForm(faq) {
+  $('#faqId').value = faq.id;
+  $('#faqQuestion').value = faq.question || '';
+  $('#faqAnswer').value = faq.answer || '';
+  $('#faqSubmit').textContent = 'Guardar cambios';
+}
+
+async function saveFaq(event) {
+  event.preventDefault();
+  const submit = $('#faqSubmit');
+  submit.disabled = true;
+  submit.textContent = 'Guardando...';
+  try {
+    const id = $('#faqId').value;
+    const item = {
+      id: id || 'faq_' + Date.now(),
+      question: $('#faqQuestion').value.trim(),
+      answer: $('#faqAnswer').value.trim()
+    };
+    if (!item.question || !item.answer) {
+      toast('Completa la pregunta y la respuesta.', 'error');
+      return;
+    }
+
+    const faqs = Admin.data.faqs || [];
+    if (id) {
+      const index = faqs.findIndex(faq => faq.id === id);
+      if (index >= 0) faqs[index] = item;
+    } else {
+      faqs.push(item);
+    }
+    Admin.data.faqs = faqs;
+    await saveState();
+
+    // La ventana sigue abierta, ahora en modo edición de la pregunta guardada.
+    $('#faqId').value = item.id;
+    $('#faqSubmit').textContent = 'Guardar cambios';
+    $('#editorTitle').textContent = 'Editar pregunta frecuente';
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    submit.disabled = false;
+    submit.textContent = $('#faqId').value ? 'Guardar cambios' : 'Guardar pregunta';
+  }
+}
+
+function handleFaqAction(event) {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const id = button.dataset.id;
+  const faq = (Admin.data.faqs || []).find(item => item.id === id);
+  if (!faq) return;
+
+  if (button.dataset.action === 'edit') {
+    openEditor('faq', faq);
+  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar la pregunta "' + faq.question + '"?')) {
+    Admin.data.faqs = Admin.data.faqs.filter(item => item.id !== id);
+    saveState().catch(err => toast(err.message, 'error'));
   }
 }
 

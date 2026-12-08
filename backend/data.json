@@ -123,14 +123,9 @@
       "answer": "Elige el producto en «Arma tu pedido», indica la cantidad y los detalles, y envía el resumen por WhatsApp. También puedes escribirnos directamente y te ayudamos a cotizar."
     },
     {
-      "id": "faq-archivo",
-      "question": "¿Qué archivo debo enviar para imprimir?",
-      "answer": "Lo ideal es un PDF, JPG o PNG en alta resolución (300 dpi) y con los márgenes de seguridad incluidos. Si tu diseño está en otro formato, escríbenos y lo revisamos antes de imprimir."
-    },
-    {
       "id": "faq-cantidad",
-      "question": "¿Trabajan cantidades pequeñas?",
-      "answer": "Sí. En impresión digital podemos hacer tirajes cortos. Para offset y trabajos de gran formato, el mínimo depende del producto y del acabado; consúltanos y te damos la opción que más te convenga."
+      "question": "¿Trabajan con cantidades pequeñas?",
+      "answer": "La cantidad disponible depende del producto y del acabado que elija. Si tiene alguna consulta antes de realizar su pedido, con gusto le orientaremos para definir la opción más adecuada."
     },
     {
       "id": "faq-tiempo",

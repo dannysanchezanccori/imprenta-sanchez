@@ -1,5 +1,5 @@
 /* ==========================================================================
-   IMPRENTA SANCHEZ — Estilos del panel de administración
+   IMPRENTA SANCHEZ â€” Estilos del panel de administraciÃ³n
    ========================================================================== */
 
 :root {
@@ -116,7 +116,7 @@ html[data-theme="dark"] .topbar-user { color: var(--yellow); }
 .login-form label { font-size: .8rem; font-weight: 800; margin: 12px 0 7px; }
 .login-form input { padding: 13px 14px; border: 1px solid var(--line); border-radius: 11px; background: var(--field-bg); color: var(--ink); transition: all .25s; }
 .login-form input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(0,61,142,.1); background: var(--white); color: var(--ink); }
-/* El autocompletado del navegador también respeta el tema del panel. */
+/* El autocompletado del navegador tambiÃ©n respeta el tema del panel. */
 .login-form input:-webkit-autofill { -webkit-text-fill-color: var(--ink); box-shadow: 0 0 0 1000px var(--field-bg) inset; }
 .login-form .btn { margin-top: 24px; }
 .login-hint { margin-top: 22px; font-size: .75rem; color: var(--muted); line-height: 1.7; }
@@ -146,7 +146,7 @@ html[data-theme="dark"] .topbar-user { color: var(--yellow); }
 @keyframes curtainSpin { to { transform: rotate(360deg); } }
 /* Movimiento reducido: se detienen los adornos en bucle (logo, brillo y
    anillos), pero se mantienen la entrada y la salida suave de la bienvenida
-   para que la animación se vea también en equipos con esa opción activa. */
+   para que la animaciÃ³n se vea tambiÃ©n en equipos con esa opciÃ³n activa. */
 @media (prefers-reduced-motion: reduce) {
   .login-curtain-logo, .login-curtain-glow, .login-curtain-ring { animation: none !important; }
 }
@@ -229,7 +229,7 @@ html[data-theme="dark"] .topbar-user { color: var(--yellow); }
 .product-admin-card p { color: var(--slate); font-size: .78rem; margin: 6px 0 14px; flex: 1; }
 .product-admin-card .row-actions { justify-content: flex-end; }
 
-/* --------------------------------- Reseñas -------------------------------- */
+/* --------------------------------- ReseÃ±as -------------------------------- */
 .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
 .filter { padding: 8px 15px; border: 1px solid var(--line); background: var(--white); border-radius: 999px; font-size: .79rem; font-weight: 700; color: var(--slate); transition: transform .3s ease-in-out, background-color .3s ease-in-out, border-color .3s ease-in-out, color .3s ease-in-out; }
 .filter:hover { border-color: var(--blue); color: var(--blue); transform: scale(1.05); }
@@ -304,8 +304,8 @@ body.drawer-open { overflow: hidden; }
   .toast-root { left: 14px; right: 14px; }
 }
 
-/* ------------- Escala suave al pasar el mouse por botones e imágenes ----- */
-/* Solo anima transform y colores existentes; no cambia tamaños ni estructura. */
+/* ------------- Escala suave al pasar el mouse por botones e imÃ¡genes ----- */
+/* Solo anima transform y colores existentes; no cambia tamaÃ±os ni estructura. */
 html body .btn,
 html body button {
   transition: transform .3s ease-in-out, box-shadow .3s ease-in-out,
@@ -316,20 +316,21 @@ img {
   transition: transform .3s ease-in-out;
 }
 img:hover { transform: scale(1.04); }
-/* El logo de la pantalla de bienvenida conserva su animación original. */
+/* El logo de la pantalla de bienvenida conserva su animaciÃ³n original. */
 .login-curtain-logo,
 .login-curtain-logo:hover { transition: none; transform: none; }
 
 /* Toggle on/off (producto de temporada) */
 .seasonal-toggle-field { align-content: end; }
-.check-toggle { display: inline-flex; align-items: center; gap: 14px; cursor: pointer; user-select: none; position: relative; }
+.check-toggle { display: flex; align-items: center; gap: 14px; cursor: pointer; user-select: none; position: relative; flex-wrap: nowrap; }
 .check-toggle input { position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; pointer-events: none !important; }
-.check-toggle-ui { width: 72px; height: 40px; border-radius: 999px; background: #c7d8ea; position: relative; flex: 0 0 auto; transition: background .25s ease, box-shadow .25s ease; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.check-toggle-ui { width: 72px; min-width: 72px; height: 40px; border-radius: 999px; background: #c7d8ea; position: relative; flex: 0 0 72px; transition: background .25s ease, box-shadow .25s ease; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
 .check-toggle-ui::after { content:''; position:absolute; top:4px; left:4px; width:32px; height:32px; border-radius:50%; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.22); transition:transform .25s ease; }
 .check-toggle input:checked + .check-toggle-ui { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 8px 16px rgba(34,197,94,.25); }
 .check-toggle input:checked + .check-toggle-ui::after { transform: translateX(32px); }
 .check-toggle input:focus-visible + .check-toggle-ui { outline: 3px solid rgba(0,103,177,.28); outline-offset: 3px; }
-.check-toggle-text { display:flex; flex-direction:column; gap:4px; }
+.check-toggle-text { display:flex; flex-direction:column; gap:4px; flex:1; min-width:0; }
 .check-toggle-text strong { font-size: .95rem; color: var(--ink); line-height: 1.2; }
 .check-toggle-text small { font-size: .74rem; color: var(--muted); line-height: 1.45; margin: 0; }
 .check-toggle-text-inline { min-width: 0; }
+

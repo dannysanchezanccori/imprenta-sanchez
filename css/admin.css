@@ -319,3 +319,17 @@ img:hover { transform: scale(1.04); }
 /* El logo de la pantalla de bienvenida conserva su animación original. */
 .login-curtain-logo,
 .login-curtain-logo:hover { transition: none; transform: none; }
+
+/* Toggle on/off (producto de temporada) */
+.seasonal-toggle-field { align-content: end; }
+.check-toggle { display: inline-flex; align-items: center; gap: 14px; cursor: pointer; user-select: none; position: relative; }
+.check-toggle input { position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; pointer-events: none !important; }
+.check-toggle-ui { width: 72px; height: 40px; border-radius: 999px; background: #c7d8ea; position: relative; flex: 0 0 auto; transition: background .25s ease, box-shadow .25s ease; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.check-toggle-ui::after { content:''; position:absolute; top:4px; left:4px; width:32px; height:32px; border-radius:50%; background:#fff; box-shadow:0 2px 8px rgba(0,0,0,.22); transition:transform .25s ease; }
+.check-toggle input:checked + .check-toggle-ui { background: linear-gradient(135deg, #22c55e, #16a34a); box-shadow: 0 8px 16px rgba(34,197,94,.25); }
+.check-toggle input:checked + .check-toggle-ui::after { transform: translateX(32px); }
+.check-toggle input:focus-visible + .check-toggle-ui { outline: 3px solid rgba(0,103,177,.28); outline-offset: 3px; }
+.check-toggle-text { display:flex; flex-direction:column; gap:4px; }
+.check-toggle-text strong { font-size: .95rem; color: var(--ink); line-height: 1.2; }
+.check-toggle-text small { font-size: .74rem; color: var(--muted); line-height: 1.45; margin: 0; }
+.check-toggle-text-inline { min-width: 0; }

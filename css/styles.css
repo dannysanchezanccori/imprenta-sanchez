@@ -39,7 +39,7 @@
   --max: 1180px;
 }
 
-/* Modo oscuro: misma paleta, superficies profundas y azul m?s legible */
+/* Modo oscuro: misma paleta, superficies profundas y azul más legible */
 html[data-theme="dark"] {
   --accent: #f04a42;
   --accent-deep: #ff7a73;

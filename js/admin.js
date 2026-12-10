@@ -897,7 +897,7 @@ async function saveProduct(event) {
       image: image || 'img/producto-tarjetas.svg',
       badge: $('#productBadge').value.trim(),
       seasonal: !!($('#productSeasonal') && $('#productSeasonal').checked),
-      seasonalLabel: ($('#productSeasonalLabel')  $('#productSeasonalLabel').value.trim() : '') || 'Temporada'
+      seasonalLabel: ($('#productSeasonalLabel') ? $('#productSeasonalLabel').value.trim() : '') || 'Temporada'
     };
     if (!item.name) { toast('Escribe el nombre del producto.', 'error'); return; }
 

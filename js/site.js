@@ -448,7 +448,7 @@ function renderSeasonProducts() {
 
     const ribbon = document.createElement('span');
     ribbon.className = 'season-ribbon';
-    ribbon.textContent = 'Edici?n de temporada';
+    ribbon.textContent = 'Edición de temporada';
     media.appendChild(ribbon);
 
     const body = document.createElement('div');
@@ -458,7 +458,7 @@ function renderSeasonProducts() {
     title.textContent = item.name;
 
     const description = document.createElement('p');
-    description.textContent = item.description || 'Consulta por disponibilidad y personalizaci?n.';
+    description.textContent = item.description || 'Consulta por disponibilidad y personalización.';
 
     const action = document.createElement('a');
     action.className = 'btn btn-primary season-cta';
@@ -589,7 +589,7 @@ function initCarousel(track, previousButton, nextButton, options = {}) {
     animateTo(target, wraps ? 900 : 760);
   };
 
-  // Auto-avance: se mueve solo cada 4s cuando nadie interact?a.
+  // Auto-avance: se mueve solo cada 4s cuando nadie interactúa.
   const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
   const shell = track.closest('.carousel-shell') || track.parentElement;
   let autoTimer = null;
@@ -637,7 +637,7 @@ function initCarousel(track, previousButton, nextButton, options = {}) {
     });
   });
 
-  // T?ctil: pausa mientras toca/desliza y reanuda luego.
+  // Táctil: pausa mientras toca/desliza y reanuda luego.
   track.addEventListener('touchstart', () => { pointerDown = true; stopAuto(); }, { passive: true });
   track.addEventListener('touchend', () => { pointerDown = false; scheduleAuto(2500); }, { passive: true });
   track.addEventListener('touchcancel', () => { pointerDown = false; scheduleAuto(2500); }, { passive: true });
@@ -647,7 +647,7 @@ function initCarousel(track, previousButton, nextButton, options = {}) {
   if (reduceMotion && reduceMotion.addEventListener) reduceMotion.addEventListener('change', () => { if (reduceMotion.matches) stopAuto(); else scheduleAuto(600); });
   else if (reduceMotion && reduceMotion.addListener) reduceMotion.addListener(() => { if (reduceMotion.matches) stopAuto(); else scheduleAuto(600); });
 
-  // Arrastre con mouse (en m?vil se conserva el desplazamiento t?ctil nativo).
+  // Arrastre con mouse (en móvil se conserva el desplazamiento táctil nativo).
   let startX = 0;
   let startScroll = 0;
   track.addEventListener('pointerdown', event => {
@@ -672,7 +672,7 @@ function initCarousel(track, previousButton, nextButton, options = {}) {
     if (wasDragging) scheduleAuto(2500);
   });
 
-  // Reintenta cuando cambia el tama?o/contenido (im?genes, carga de datos, responsive).
+  // Reintenta cuando cambia el tamaño/contenido (imágenes, carga de datos, responsive).
   const ensureAuto = () => { if (options.auto && !autoTimer && !resumeTimer) scheduleAuto(1200); };
   if (typeof ResizeObserver !== 'undefined') {
     const ro = new ResizeObserver(() => ensureAuto());

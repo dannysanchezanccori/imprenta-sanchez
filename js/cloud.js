@@ -140,10 +140,27 @@ const Cloud = (() => {
     });
   }
 
+  function mergeSeasonalFlags(products, seasonalItems) {
+    const list = Array.isArray(products) ? products : [];
+    const seasonal = Array.isArray(seasonalItems) ? seasonalItems : [];
+    const byId = new Map();
+    seasonal.forEach(item => { if (item && item.id) byId.set(String(item.id), item); });
+    return list.map(p => {
+      const s = byId.get(String(p.id));
+      return {
+        ...p,
+        seasonal: !!s,
+        seasonalLabel: (s && s.badge) || p.seasonalLabel || 'Temporada'
+      };
+    });
+  }
+
   /* Las preguntas frecuentes se guardan en la tabla site_settings con id "faqs"
      para no necesitar una tabla adicional. El valor puede ser una lista o un
      objeto { items: [...] }. Si la fila aún no existe se usan las preguntas
      incluidas en js/data.js. */
+    /* Las preguntas frecuentes y productos de temporada se guardan en site_settings
+     (ids "faqs" y "seasonal_products") para no requerir tablas nuevas. */
   function normalizeFaqs(value) {
     if (value == null) return null;
     const items = Array.isArray(value) ? value : value.items;
@@ -161,6 +178,29 @@ const Cloud = (() => {
     return normalizeFaqs((window.SITE_DATA_DEFAULT || {}).faqs) || [];
   }
 
+  function normalizeSeasonalProducts(value) {
+    if (value == null) return null;
+    const items = Array.isArray(value) ? value : value.items;
+    if (!Array.isArray(items)) return [];
+    return items
+      .filter(item => item && item.name)
+      .map((item, index) => {
+        const clean = {
+          id: String(item.id || 'temp-' + (index + 1)),
+          name: String(item.name),
+          description: String(item.description || ''),
+          image: String(item.image || ''),
+          badge: String(item.badge || 'Temporada')
+        };
+        if (clean.image && LEGACY_IMAGES[clean.image]) clean.image = LEGACY_IMAGES[clean.image];
+        return clean;
+      });
+  }
+
+  function fallbackSeasonalProducts() {
+    return normalizeSeasonalProducts((window.SITE_DATA_DEFAULT || {}).seasonalProducts) || [];
+  }
+
   async function ping() {
     if (!enabled) return false;
     try {
@@ -174,21 +214,24 @@ const Cloud = (() => {
   /* --------------------------- Web pública --------------------------- */
 
   async function publicData() {
-    const [settingsRows, faqRows, services, products, reviews] = await Promise.all([
+    const [settingsRows, faqRows, seasonalRows, services, products, reviews] = await Promise.all([
       request('/rest/v1/site_settings?select=value&id=' + eq('main'), { token: null }),
       request('/rest/v1/site_settings?select=value&id=' + eq('faqs'), { token: null }),
+      request('/rest/v1/site_settings?select=value&id=' + eq('seasonal_products'), { token: null }),
       request('/rest/v1/services?select=id,title,description,icon,image,position&order=position.asc,id.asc', { token: null }),
       request('/rest/v1/products?select=id,name,description,image,badge,position&order=position.asc,id.asc', { token: null }),
       request('/rest/v1/reviews?select=id,name,text,rating,status,date&status=' + eq('approved') + '&order=date.desc', { token: null })
     ]);
     const settings = (settingsRows[0] && settingsRows[0].value) ||
       (window.SITE_DATA_DEFAULT || {}).settings || {};
+    const seasonalProducts = normalizeSeasonalProducts(seasonalRows[0] && seasonalRows[0].value) || fallbackSeasonalProducts();
     return {
       settings,
       services: stripPosition(services),
-      products: stripPosition(products),
+      products: mergeSeasonalFlags(stripPosition(products), seasonalProducts),
       reviews: reviews || [],
-      faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs()
+      faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs(),
+      seasonalProducts
     };
   }
 
@@ -211,9 +254,10 @@ const Cloud = (() => {
   /* ----------------------------- Panel ------------------------------- */
 
   async function loadAdminData() {
-    const [settingsRows, faqRows, services, products, reviews] = await Promise.all([
+    const [settingsRows, faqRows, seasonalRows, services, products, reviews] = await Promise.all([
       adminRequest('/rest/v1/site_settings?select=value&id=' + eq('main')),
       adminRequest('/rest/v1/site_settings?select=value&id=' + eq('faqs')),
+      adminRequest('/rest/v1/site_settings?select=value&id=' + eq('seasonal_products')),
       adminRequest('/rest/v1/services?select=id,title,description,icon,image,position&order=position.asc,id.asc'),
       adminRequest('/rest/v1/products?select=id,name,description,image,badge,position&order=position.asc,id.asc'),
       adminRequest('/rest/v1/reviews?select=id,name,text,rating,status,date&order=date.desc')
@@ -226,6 +270,7 @@ const Cloud = (() => {
       products: stripPosition(products),
       reviews: reviews || [],
       faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs(),
+      seasonalProducts: normalizeSeasonalProducts(seasonalRows[0] && seasonalRows[0].value) || fallbackSeasonalProducts(),
       admin: { username: email ? email.split('@')[0] : 'Administrador', email }
     };
   }
@@ -258,10 +303,19 @@ const Cloud = (() => {
       body: { id: 'faqs', value: { items: payload.faqs || [] } },
       prefer: 'resolution=merge-duplicates,return=minimal'
     });
+    await adminRequest('/rest/v1/site_settings', {
+      method: 'POST',
+      body: { id: 'seasonal_products', value: { items: payload.seasonalProducts || [] } },
+      prefer: 'resolution=merge-duplicates,return=minimal'
+    });
     await syncTable('services', payload.services, baseline && baseline.services,
       (row, index) => ({ ...row, position: index }));
-    await syncTable('products', payload.products, baseline && baseline.products,
-      (row, index) => ({ ...row, position: index }));
+    await syncTable('products', (payload.products || []).map(p => ({
+        id: p.id, name: p.name, description: p.description, image: p.image, badge: p.badge
+      })), (baseline && baseline.products || []).map(p => ({
+        id: p.id, name: p.name, description: p.description, image: p.image, badge: p.badge
+      })),
+      (row, index) => ({ id: row.id, name: row.name, description: row.description, image: row.image, badge: row.badge, position: index }));
     await syncTable('reviews', payload.reviews, baseline && baseline.reviews);
   }
 

@@ -110,12 +110,12 @@
         </button>
 
         <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+          <a href="#temporada"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 9.5 8.5 3 9.3l5 4.5-1.3 6.7 5.3-3.2 5.3 3.2-1.3-6.7 5-4.5-6.5-.8Z"/></svg><span>Temporada</span></a>
           <a href="#servicios"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span>Servicios</span></a>
           <a href="#productos"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12l1 14H5L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Productos</span></a>
           <a href="#pedido"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h2l2.2 10.5a2 2 0 0 0 2 1.5h7.9a2 2 0 0 0 2-1.6L21 8H7"/><circle cx="10" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><span>Arma tu pedido</span></a>
           <a href="#nosotros"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.2"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Nosotros</span></a>
           <a href="#resenas"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.8 2.5 5 5.5.8-4 3.9 1 5.5-5-2.6-5 2.6 1-5.5-4-3.9 5.5-.8Z"/></svg><span>Reseñas</span></a>
-          <a href="#preguntas"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9.2a2.4 2.4 0 1 1 3.4 2.2c-.8.4-1.2 1-1.2 1.9"/><path d="M12 16.6v.1"/></svg><span>Preguntas</span></a>
           <a href="#ubicacion"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg><span>Ubicación</span></a>
         </nav>
       </div>
@@ -182,7 +182,25 @@
       <div class="hero-wave" aria-hidden="true"></div>
     </section>
 
-    <!-- ============================ SERVICIOS ============================ -->
+    <!-- ====================== PRODUCTOS DE TEMPORADA ====================== -->
+    <section class="section section-season" id="temporada">
+      <div class="container">
+        <header class="section-head" data-reveal>
+          <span class="section-kicker">Novedades</span>
+          <h2>Productos de temporada</h2>
+          <p>Opciones especiales por temporada, listas para personalizar e imprimir.</p>
+        </header>
+        <div class="season-grid" id="seasonGrid"></div>
+        <p class="season-empty" id="seasonEmpty" hidden>
+          <span class="season-empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2 9.5 8.5 3 9.3l5 4.5-1.3 6.7 5.3-3.2 5.3 3.2-1.3-6.7 5-4.5-6.5-.8Z"/></svg>
+          </span>
+          <span class="season-empty-text">Por ahora no tenemos productos de temporada. Muy pronto publicaremos novedades.</span>
+        </p>
+      </div>
+    </section>
+
+        <!-- ============================ SERVICIOS ============================ -->
     <section class="section" id="servicios">
       <div class="container">
         <header class="section-head" data-reveal>
@@ -190,26 +208,36 @@
           <h2>Servicios de impresión</h2>
           <p>Soluciones para cada necesidad, con la misma atención al detalle en tirajes pequeños y grandes.</p>
         </header>
-        <div class="services-grid" id="servicesGrid"></div>
+        <div class="carousel-shell">
+          <button class="carousel-btn carousel-side prev" id="servicesPrev" type="button" aria-label="Servicio anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+          </button>
+          <div class="carousel-track services-track" id="servicesGrid" tabindex="0" aria-label="Carrusel de servicios"></div>
+          <button class="carousel-btn carousel-side next" id="servicesNext" type="button" aria-label="Siguiente servicio">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
       </div>
     </section>
 
     <!-- ============================ PRODUCTOS ============================ -->
     <section class="section section-tint" id="productos">
       <div class="container">
-        <header class="section-head" data-reveal>
+                <header class="section-head" data-reveal>
           <span class="section-kicker">Catálogo</span>
           <h2>Productos destacados</h2>
           <p>Elige un producto y arma tu pedido en pocos pasos.</p>
         </header>
-        <div class="carousel-wrap" data-reveal>
-          <div class="carousel-track" id="productsTrack" tabindex="0" aria-label="Carrusel de productos"></div>
-          <button class="carousel-btn carousel-btn-float carousel-prev" id="productsPrev" type="button" aria-label="Productos anteriores">
+
+        <div class="carousel-shell">
+          <button class="carousel-btn carousel-side prev" id="productsPrev" type="button" aria-label="Productos anteriores">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
           </button>
-          <button class="carousel-btn carousel-btn-float carousel-next" id="productsNext" type="button" aria-label="Siguientes productos">
+          <div class="carousel-track products-track" id="productsTrack" tabindex="0" aria-label="Carrusel de productos"></div>
+          <button class="carousel-btn carousel-side next" id="productsNext" type="button" aria-label="Siguientes productos">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
           </button>
+
         </div>
       </div>
     </section>
@@ -343,23 +371,21 @@
     <!-- ============================== RESEÑAS ============================= -->
     <section class="section" id="resenas">
       <div class="container">
-        <header class="section-head section-head-row" data-reveal>
-          <div>
-            <span class="section-kicker">Lo que dicen</span>
-            <h2>Reseñas de nuestros clientes</h2>
-            <p>Conozca la experiencia de quienes confiaron en nuestro servicio.</p>
-          </div>
-          <div class="carousel-controls">
-            <button class="carousel-btn" id="reviewsPrev" type="button" aria-label="Reseña anterior">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
-            </button>
-            <button class="carousel-btn" id="reviewsNext" type="button" aria-label="Siguiente reseña">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
-            </button>
-          </div>
+                <header class="section-head" data-reveal>
+          <span class="section-kicker">Lo que dicen</span>
+          <h2>Reseñas de nuestros clientes</h2>
+          <p>Conozca la experiencia de quienes confiaron en nuestro servicio.</p>
         </header>
 
-        <div class="carousel-track review-track" id="reviewsTrack" tabindex="0" aria-label="Carrusel de reseñas"></div>
+        <div class="carousel-shell">
+          <button class="carousel-btn carousel-side prev" id="reviewsPrev" type="button" aria-label="Reseña anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>
+          </button>
+          <div class="carousel-track review-track" id="reviewsTrack" tabindex="0" aria-label="Carrusel de reseñas"></div>
+          <button class="carousel-btn carousel-side next" id="reviewsNext" type="button" aria-label="Siguiente reseña">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+        </div>
 
         <div class="review-form-wrap" data-reveal>
           <div class="review-form-intro">
@@ -387,17 +413,6 @@
     </section>
 
     <!-- =========================== PREGUNTAS FRECUENTES ================== -->
-    <section class="section" id="preguntas">
-      <div class="container faq-grid">
-        <header class="section-head faq-intro" data-reveal>
-          <span class="section-kicker">Antes de escribirnos</span>
-          <h2>Preguntas frecuentes</h2>
-          <p>Reunimos las dudas más comunes para que puedas avanzar sin esperar. Si la tuya no aparece aquí, escríbenos y te respondemos.</p>
-          <a class="btn btn-ghost" id="faqWhatsapp" href="https://wa.me/51984508211" target="_blank" rel="noopener noreferrer">Preguntar por WhatsApp</a>
-        </header>
-        <div class="faq-list" id="faqList"></div>
-      </div>
-    </section>
 
     <!-- ============================== UBICACIÓN =========================== -->
     <section class="section section-tint" id="ubicacion">
@@ -433,6 +448,19 @@
         </div>
       </div>
     </section>
+  
+
+    <section class="section" id="preguntas">
+      <div class="container faq-grid">
+        <header class="section-head faq-intro" data-reveal>
+          <span class="section-kicker">Antes de escribirnos</span>
+          <h2>Preguntas frecuentes</h2>
+          <p>Reunimos las dudas más comunes para que puedas avanzar sin esperar. Si la tuya no aparece aquí, escríbenos y te respondemos.</p>
+          <a class="btn btn-ghost" id="faqWhatsapp" href="https://wa.me/51984508211" target="_blank" rel="noopener noreferrer">Preguntar por WhatsApp</a>
+        </header>
+        <div class="faq-list" id="faqList"></div>
+      </div>
+    </section>
   </main>
 
   <!-- =============================== FOOTER ============================== -->
@@ -450,12 +478,12 @@
         <div>
           <h4>Accesos rápidos</h4>
           <ul class="footer-links">
+            <li><a href="#temporada">Temporada</a></li>
             <li><a href="#servicios">Servicios</a></li>
             <li><a href="#productos">Productos</a></li>
             <li><a href="#pedido">Arma tu pedido</a></li>
             <li><a href="#nosotros">Nosotros</a></li>
             <li><a href="#resenas">Reseñas</a></li>
-            <li><a href="#preguntas">Preguntas frecuentes</a></li>
           </ul>
         </div>
         <div>

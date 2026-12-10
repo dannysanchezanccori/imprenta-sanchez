@@ -163,6 +163,7 @@ async function loadData() {
 
 function renderAll() {
   applySettings();
+  renderSeasonProducts();
   renderServices();
   renderProducts();
   renderReviews();
@@ -251,47 +252,41 @@ function renderServices() {
   (App.data.services || []).forEach((service, index) => {
     const card = document.createElement('article');
     card.className = 'service-card';
-    card.dataset.reveal = '';
-    card.style.transitionDelay = (index % 3) * 70 + 'ms';
 
     const number = document.createElement('span');
     number.className = 'service-index';
     number.textContent = String(index + 1).padStart(2, '0');
 
+    const media = document.createElement('div');
+    media.className = 'service-media';
     if (service.image) {
-      card.classList.add('has-image');
-      const photo = document.createElement('div');
-      photo.className = 'service-photo';
       const image = document.createElement('img');
       image.src = service.image;
-      image.alt = service.title || 'Servicio de impresión';
+      image.alt = service.title || 'Servicio';
       image.loading = 'lazy';
       image.decoding = 'async';
-      image.onerror = () => { image.remove(); photo.remove(); card.classList.remove('has-image'); };
-      photo.appendChild(image);
-      card.appendChild(photo);
+      media.appendChild(image);
+    } else {
+      const icon = document.createElement('div');
+      icon.className = 'service-media-icon';
+      icon.innerHTML = ICONS[service.icon] || ICONS.default;
+      media.appendChild(icon);
     }
 
     const body = document.createElement('div');
     body.className = 'service-body';
 
-    const icon = document.createElement('div');
-    icon.className = 'service-icon';
-    icon.innerHTML = ICONS[service.icon] || ICONS.default;
-
     const title = document.createElement('h3');
-    title.textContent = service.title || '';
-    const description = document.createElement('p');
-    description.textContent = service.description || '';
+    title.textContent = service.title || 'Servicio';
 
-    body.append(icon, title, description);
-    card.append(number, body);
+    const text = document.createElement('p');
+    text.textContent = service.description || '';
+
+    body.append(title, text);
+    card.append(number, media, body);
     grid.appendChild(card);
   });
-  observeReveals(grid);
 }
-
-/* ------------------------------ Productos -------------------------------- */
 
 function renderProducts() {
   const track = $('#productsTrack');
@@ -394,6 +389,90 @@ function renderReviews() {
   });
 }
 
+/* ------------------------ Productos de temporada ------------------------- */
+
+function renderSeasonProducts() {
+  const grid = $('#seasonGrid');
+  const empty = $('#seasonEmpty');
+  if (!grid) return;
+
+  const explicit = (App.data.seasonalProducts || []).filter(item => item && item.name);
+  const fromProducts = (App.data.products || [])
+    .filter(item => item && item.name && item.seasonal)
+    .map(item => ({
+      id: item.id,
+      name: item.name,
+      description: item.description || '',
+      image: item.image || '',
+      badge: item.seasonalLabel || item.badge || 'Temporada'
+    }));
+  const source = fromProducts.length ? fromProducts : explicit;
+  // Evitar duplicados si vienen de ambas fuentes.
+  const seen = new Set();
+  const items = source.filter(item => {
+    const key = String(item.id || item.name).toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+
+  grid.innerHTML = '';
+  if (empty) empty.hidden = items.length > 0;
+  if (!items.length) return;
+
+  items.forEach((item, index) => {
+    const card = document.createElement('article');
+    card.className = 'season-card';
+    card.style.transitionDelay = (index % 3) * 70 + 'ms';
+
+    const media = document.createElement('div');
+    media.className = 'season-media';
+    if (item.image) {
+      const image = document.createElement('img');
+      image.src = item.image;
+      image.alt = item.name || 'Producto de temporada';
+      image.loading = 'lazy';
+      image.decoding = 'async';
+      media.appendChild(image);
+    } else {
+      const icon = document.createElement('div');
+      icon.className = 'season-icon';
+      icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 9.5 8.5 3 9.3l5 4.5-1.3 6.7 5.3-3.2 5.3 3.2-1.3-6.7 5-4.5-6.5-.8Z"/></svg>';
+      media.appendChild(icon);
+    }
+
+    const tag = document.createElement('span');
+    tag.className = 'season-tag';
+    tag.textContent = item.badge || 'Temporada';
+    media.appendChild(tag);
+
+    const ribbon = document.createElement('span');
+    ribbon.className = 'season-ribbon';
+    ribbon.textContent = 'Edici?n de temporada';
+    media.appendChild(ribbon);
+
+    const body = document.createElement('div');
+    body.className = 'season-body';
+
+    const title = document.createElement('h3');
+    title.textContent = item.name;
+
+    const description = document.createElement('p');
+    description.textContent = item.description || 'Consulta por disponibilidad y personalizaci?n.';
+
+    const action = document.createElement('a');
+    action.className = 'btn btn-primary season-cta';
+    action.href = waUrl((App.data.settings || {}).whatsapp, 'Hola, quisiera consultar por el producto de temporada: ' + (item.name || '') + '.');
+    action.target = '_blank';
+    action.rel = 'noopener noreferrer';
+    action.textContent = 'Consultar por temporada';
+
+    body.append(title, description, action);
+    card.append(media, body);
+    grid.appendChild(card);
+  });
+}
+
 /* -------------------------- Preguntas frecuentes ------------------------- */
 
 function renderFaqs() {
@@ -467,83 +546,116 @@ function renderFaqStructuredData(faqs) {
 function initCarousel(track, previousButton, nextButton, options = {}) {
   if (!track || !previousButton || !nextButton) return;
 
-  let animation = null;
-  let fallbackTimer = null;
-
-  const finishAnimation = target => {
-    if (animation) cancelAnimationFrame(animation);
-    if (fallbackTimer) clearTimeout(fallbackTimer);
-    animation = null;
-    fallbackTimer = null;
-    if (typeof target === 'number') track.scrollLeft = target;
-    track.style.scrollBehavior = '';
-    track.style.scrollSnapType = '';
-  };
-
-  const stopAnimation = () => finishAnimation();
-
-  // Deslizamiento lento y continuo, controlado cuadro a cuadro.
-  const animateTo = (target, duration) => {
-    stopAnimation();
+  let activeAnimation = 0;
+  const stopAnimation = () => { activeAnimation += 1; };
+  const animateTo = (target, duration = 950) => {
+    const animationId = ++activeAnimation;
     const start = track.scrollLeft;
     const distance = target - start;
     if (Math.abs(distance) < 2) { track.scrollLeft = target; return; }
-    const easing = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-    const started = performance.now();
+    const durationMs = duration + Math.min(Math.abs(distance) * 0.35, 320);
+    const startTime = performance.now();
+    const ease = progress => 1 - Math.pow(1 - progress, 5); // salida suave y lenta
+    const prevBehavior = track.style.scrollBehavior;
+    const prevSnap = track.style.scrollSnapType;
     track.style.scrollBehavior = 'auto';
     track.style.scrollSnapType = 'none';
-    // Si la pestaña queda en segundo plano, el temporizador garantiza el estado final.
-    fallbackTimer = setTimeout(() => finishAnimation(target), duration + 200);
+    const restore = () => { track.style.scrollBehavior = prevBehavior; track.style.scrollSnapType = prevSnap; };
     const step = now => {
-      const t = Math.min(1, (now - started) / duration);
-      track.scrollLeft = start + distance * easing(t);
-      if (t < 1) animation = requestAnimationFrame(step);
-      else finishAnimation(target);
+      if (animationId !== activeAnimation) { restore(); return; }
+      const progress = Math.min((now - startTime) / durationMs, 1);
+      track.scrollLeft = start + distance * ease(progress);
+      if (progress < 1) requestAnimationFrame(step);
+      else { track.scrollLeft = target; restore(); }
     };
-    animation = requestAnimationFrame(step);
-  };
-
-  // Un clic = un espacio de tarjeta; mantiene la animación lenta y el retorno al inicio.
-  const stepWidth = () => {
-    const cards = track.children;
-    if (options.step === 'card' && cards.length > 1) {
-      const pitch = Math.abs(cards[1].offsetLeft - cards[0].offsetLeft);
-      if (pitch > 0) return pitch;
-    }
-    return Math.max(260, track.clientWidth);
+    requestAnimationFrame(step);
   };
 
   const move = direction => {
-    const max = track.scrollWidth - track.clientWidth;
-    if (max <= 4) { animateTo(0, 600); return; }
-    const step = stepWidth();
+    if (!track.children.length) return;
+    const amount = options.step === 'card'
+      ? (track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width + 26 : track.clientWidth * 0.85)
+      : track.clientWidth * 0.85;
+    const step = Math.max(220, amount);
+    const max = Math.max(0, track.scrollWidth - track.clientWidth);
+    if (max <= 4) return;
     const current = track.scrollLeft;
     let target;
     let wraps = false;
-    if (direction > 0 && current >= max - 4) { target = 0; wraps = true; }
-    else if (direction < 0 && current <= 4) { target = max; wraps = true; }
+    if (direction > 0 && current >= max - 8) { target = 0; wraps = true; }
+    else if (direction < 0 && current <= 8) { target = max; wraps = true; }
     else if (direction > 0) target = Math.min(max, current + step);
     else target = Math.max(0, current - step);
-    animateTo(target, wraps ? 1000 : 800);
+    animateTo(target, wraps ? 900 : 760);
   };
+
+  // Auto-avance: se mueve solo cada 4s cuando nadie interact?a.
+  const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const shell = track.closest('.carousel-shell') || track.parentElement;
+  let autoTimer = null;
+  let resumeTimer = null;
+  let hovering = false;
+  let focused = false;
+  let dragging = false;
+  let pointerDown = false;
+  const canAuto = () => options.auto && !(reduceMotion && reduceMotion.matches) && !hovering && !focused && !dragging && !pointerDown && !document.hidden;
+  const stopAuto = () => { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; } };
+  const scheduleAuto = (delay = 0) => {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; }
+    if (!canAuto()) return;
+    resumeTimer = setTimeout(() => {
+      resumeTimer = null;
+      if (!canAuto()) return;
+      autoTimer = setInterval(() => { if (canAuto()) move(1); }, Math.max(2500, Number(options.interval) || 4000));
+    }, delay);
+  };
+  const pauseThenResume = (delay = 2500) => { stopAuto(); scheduleAuto(delay); };
+  const userMove = direction => { move(direction); if (options.auto) pauseThenResume(3500); };
 
   previousButton.disabled = false;
   nextButton.disabled = false;
-  previousButton.addEventListener('click', () => move(-1));
-  nextButton.addEventListener('click', () => move(1));
+  previousButton.addEventListener('click', () => userMove(-1));
+  nextButton.addEventListener('click', () => userMove(1));
   track.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') { event.preventDefault(); move(-1); }
-    if (event.key === 'ArrowRight') { event.preventDefault(); move(1); }
+    if (event.key === 'ArrowLeft') { event.preventDefault(); userMove(-1); }
+    if (event.key === 'ArrowRight') { event.preventDefault(); userMove(1); }
   });
 
-  // Arrastre con mouse (en móvil se conserva el desplazamiento táctil nativo).
-  let dragging = false;
+  // Pausa en hover/foco (mouse/teclado) y reanuda al salir.
+  [track, previousButton, nextButton, shell].forEach(el => {
+    if (!el) return;
+    el.addEventListener('mouseenter', () => { hovering = true; stopAuto(); });
+    el.addEventListener('mouseleave', () => {
+      hovering = !!(shell && shell.matches(':hover'));
+      if (!hovering) scheduleAuto(800);
+    });
+    el.addEventListener('focusin', () => { focused = true; stopAuto(); });
+    el.addEventListener('focusout', () => {
+      focused = !!(shell && shell.contains(document.activeElement));
+      if (!focused) scheduleAuto(800);
+    });
+  });
+
+  // T?ctil: pausa mientras toca/desliza y reanuda luego.
+  track.addEventListener('touchstart', () => { pointerDown = true; stopAuto(); }, { passive: true });
+  track.addEventListener('touchend', () => { pointerDown = false; scheduleAuto(2500); }, { passive: true });
+  track.addEventListener('touchcancel', () => { pointerDown = false; scheduleAuto(2500); }, { passive: true });
+  track.addEventListener('wheel', () => { if (options.auto) pauseThenResume(2500); }, { passive: true });
+
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopAuto(); else scheduleAuto(1200); });
+  if (reduceMotion && reduceMotion.addEventListener) reduceMotion.addEventListener('change', () => { if (reduceMotion.matches) stopAuto(); else scheduleAuto(600); });
+  else if (reduceMotion && reduceMotion.addListener) reduceMotion.addListener(() => { if (reduceMotion.matches) stopAuto(); else scheduleAuto(600); });
+
+  // Arrastre con mouse (en m?vil se conserva el desplazamiento t?ctil nativo).
   let startX = 0;
   let startScroll = 0;
   track.addEventListener('pointerdown', event => {
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    pointerDown = true;
     stopAnimation();
     dragging = true;
+    stopAuto();
     startX = event.clientX;
     startScroll = track.scrollLeft;
     track.style.scrollSnapType = 'none';
@@ -552,15 +664,31 @@ function initCarousel(track, previousButton, nextButton, options = {}) {
     if (dragging) track.scrollLeft = startScroll - (event.clientX - startX);
   });
   window.addEventListener('pointerup', () => {
-    if (!dragging) return;
+    if (!dragging && !pointerDown) return;
+    const wasDragging = dragging;
     dragging = false;
-    track.style.scrollSnapType = '';
+    pointerDown = false;
+    if (wasDragging) track.style.scrollSnapType = '';
+    if (wasDragging) scheduleAuto(2500);
   });
+
+  // Reintenta cuando cambia el tama?o/contenido (im?genes, carga de datos, responsive).
+  const ensureAuto = () => { if (options.auto && !autoTimer && !resumeTimer) scheduleAuto(1200); };
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => ensureAuto());
+    ro.observe(track);
+  }
+  window.addEventListener('load', ensureAuto, { once: true });
+  setTimeout(ensureAuto, 600);
+  setTimeout(ensureAuto, 1800);
+
+  scheduleAuto(1200);
 }
 
 function initCarousels() {
-  initCarousel($('#productsTrack'), $('#productsPrev'), $('#productsNext'), { step: 'card' });
-  initCarousel($('#reviewsTrack'), $('#reviewsPrev'), $('#reviewsNext'), { step: 'card' });
+  initCarousel($('#productsTrack'), $('#productsPrev'), $('#productsNext'), { step: 'card', auto: true, interval: 4000 });
+  initCarousel($('#servicesGrid'), $('#servicesPrev'), $('#servicesNext'), { step: 'card', auto: true, interval: 4000 });
+  initCarousel($('#reviewsTrack'), $('#reviewsPrev'), $('#reviewsNext'), { step: 'card', auto: true, interval: 4000 });
 }
 
 /* --------------------------- Configurador pedido ------------------------- */

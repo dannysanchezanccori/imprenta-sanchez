@@ -40,12 +40,12 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
 const PAGE_TEXT = {
-  resumen: ['Resumen', 'Una vista rápida de tu imprenta'],
-  negocio: ['Datos del negocio', 'La información se refleja en toda laweb'],
+  resumen: ['Resumen', 'Una vista rpida de tu imprenta'],
+  negocio: ['Datos del negocio', 'La informacin se refleja en toda la web'],
   servicios: ['Servicios', 'Gestiona lo que ofrece tu imprenta'],
   productos: ['Productos', 'Administra el catálogo público'],
   faqs: ['Preguntas frecuentes', 'Edita las dudas que se muestran en la web'],
-  resenas: ['Reseñas', 'Aprueba o rechaza los comentarios recibidos'],
+  resenas: ['Reseas', 'Aprueba o rechaza los comentarios recibidos'],
   seguridad: ['Seguridad', 'Protege el acceso a tu panel']
 };
 
@@ -54,7 +54,7 @@ const PAGE_TEXT = {
 function toast(message, kind = '') {
   const root = $('#adminToast');
   const item = document.createElement('div');
-  item.className = 'toast' + (kind ? ' ' + kind : '');
+  item.className = 'toast' + (kind  ' ' + kind : '');
   item.textContent = message;
   root.appendChild(item);
   setTimeout(() => item.remove(), 3500);
@@ -62,7 +62,7 @@ function toast(message, kind = '') {
 
 function formatDate(value) {
   const date = new Date(value);
-  return isNaN(date.getTime()) ? '' : date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+  return isNaN(date.getTime())  '' : date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 async function api(path, options = {}) {
@@ -117,27 +117,27 @@ function initAdminTheme() {
     const favicon = $('#adminFavicon');
     if (favicon) favicon.href = ADMIN_LOGO[theme];
     const meta = $('#adminThemeColor');
-    if (meta) meta.content = dark ? '#0b1220' : '#0067B1';
+    if (meta) meta.content = dark  '#0b1220' : '#0067B1';
 
     if (button) {
-      const label = dark ? 'Activar modo claro' : 'Activar modo oscuro';
+      const label = dark  'Activar modo claro' : 'Activar modo oscuro';
       button.setAttribute('aria-label', label);
       button.setAttribute('title', label);
       button.setAttribute('aria-pressed', String(dark));
       button.innerHTML = dark
-        ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>'
+         '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg>'
         : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.5 6.5 0 0 0 9.8 9.8Z"/></svg>';
     }
   };
 
-  apply(stored === 'dark' ? 'dark' : 'light');
+  apply(stored === 'dark'  'dark' : 'light');
 
   if (button) {
     button.addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      const next = document.documentElement.dataset.theme === 'dark'  'light' : 'dark';
       try { localStorage.setItem(ADMIN_THEME_KEY, next); } catch (_) { /* modo incógnito */ }
       apply(next);
-      toast(next === 'dark' ? 'Modo oscuro activado.' : 'Modo claro activado.', 'success');
+      toast(next === 'dark'  'Modo oscuro activado.' : 'Modo claro activado.', 'success');
     });
   }
 }
@@ -176,7 +176,7 @@ function bindEvents() {
     sidebar.classList.toggle('is-open', open);
     backdrop.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+    toggle.setAttribute('aria-label', open  'Cerrar menú' : 'Abrir menú');
   };
   toggle.addEventListener('click', () => setSidebar(!sidebar.classList.contains('is-open')));
   $('#sidebarClose').addEventListener('click', () => setSidebar(false));
@@ -195,6 +195,7 @@ function bindEvents() {
     if (button.dataset.new === 'product') openEditor('product');
     if (button.dataset.new === 'service') openEditor('service');
     if (button.dataset.new === 'faq') openEditor('faq');
+    if (button.dataset.new === 'seasonal') openEditor('seasonal');
   }));
 
   $('#serviceAddBtn').addEventListener('click', () => openEditor('service'));
@@ -203,6 +204,8 @@ function bindEvents() {
   $('#editorClose').addEventListener('click', closeEditor);
   $('#editorBackdrop').addEventListener('click', closeEditor);
   $('#serviceIcon').addEventListener('change', updateServiceIconPreview);
+  const seasonalToggle = $('#productSeasonal');
+  if (seasonalToggle) seasonalToggle.addEventListener('change', syncSeasonalProductFields);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && $('#editorDrawer').classList.contains('is-open')) closeEditor();
   });
@@ -214,6 +217,7 @@ function bindEvents() {
   $('#productCancel').addEventListener('click', closeEditor);
   $('#faqForm').addEventListener('submit', saveFaq);
   $('#faqCancel').addEventListener('click', closeEditor);
+
   $('#passwordForm').addEventListener('submit', changePassword);
 
   $('#serviceList').addEventListener('click', handleServiceAction);
@@ -240,9 +244,9 @@ function openEditor(kind, item = null) {
   $('#productForm').hidden = !isProduct;
   $('#serviceForm').hidden = !isService;
   $('#faqForm').hidden = !isFaq;
-  $('#editorKicker').textContent = isProduct ? 'Productos' : isFaq ? 'Preguntas frecuentes' : 'Servicios';
-  $('#editorTitle').textContent = (item ? 'Editar ' : 'Nuevo ') +
-    (isProduct ? 'producto' : isFaq ? 'pregunta frecuente' : 'servicio');
+  $('#editorKicker').textContent = isProduct  'Productos' : isFaq  'Preguntas frecuentes' : 'Servicios';
+  $('#editorTitle').textContent = (item  'Editar ' : (isFaq  'Nueva ' : 'Nuevo ')) +
+    (isProduct  'producto' : isFaq  'pregunta frecuente' : 'servicio');
 
   if (isProduct) {
     if (item) fillProductForm(item);
@@ -265,7 +269,7 @@ function openEditor(kind, item = null) {
   document.body.classList.add('drawer-open');
 
   setTimeout(() => {
-    const field = isProduct ? $('#productName') : isFaq ? $('#faqQuestion') : $('#serviceTitle');
+    const field = isProduct  $('#productName') : isFaq  $('#faqQuestion') : $('#serviceTitle');
     if (field && drawer.classList.contains('is-open')) field.focus();
   }, 320);
 }
@@ -348,9 +352,9 @@ async function login(event) {
 const LOGIN_PHRASES = [
   name => 'Bienvenido, ' + name,
   name => '¡Hola de nuevo, ' + name + '!',
-  name => '¿Qué tenemos de nuevo, ' + name + '?',
+  name => '¿Qué tenemos de nuevo, ' + name + '',
   name => '¡Qué gusto verte, ' + name + '!',
-  name => '¿Qué vamos a crear hoy, ' + name + '?',
+  name => '¿Qué vamos a crear hoy, ' + name + '',
   name => 'Bienvenido de vuelta, ' + name
 ];
 
@@ -363,8 +367,8 @@ const LOGIN_SUBTEXTS = [
 
 function welcomeUserName() {
   const raw = String((Admin.data && Admin.data.admin && Admin.data.admin.username) || Admin.email || 'administrador').trim();
-  const name = raw.includes('@') ? raw.split('@')[0] : raw;
-  return name ? name.charAt(0).toUpperCase() + name.slice(1) : 'Administrador';
+  const name = raw.includes('@')  raw.split('@')[0] : raw;
+  return name  name.charAt(0).toUpperCase() + name.slice(1) : 'Administrador';
 }
 
 function pickRandom(list) {
@@ -421,7 +425,7 @@ function showDashboard() {
   $('#dashboardView').hidden = false;
   $('#offlineBanner').hidden = true;
   $('#adminUserBadge').hidden = false;
-  $('#adminUserBadge').textContent = Admin.data?.admin?.username || 'Administrador';
+  $('#adminUserBadge').textContent = Admin.data.admin.username || 'Administrador';
   renderAll();
   selectTab('resumen');
 }
@@ -431,6 +435,7 @@ async function loadAdmin() {
     try {
       const data = await Cloud.loadAdminData();
       if (!Array.isArray(data.faqs)) data.faqs = [];
+      if (!Array.isArray(data.seasonalProducts)) data.seasonalProducts = [];
       Admin.data = data;
       Admin.baseline = JSON.parse(JSON.stringify(data));
       Admin.email = (data.admin && data.admin.email) || Admin.email;
@@ -483,10 +488,23 @@ function renderAll() {
 }
 
 async function saveState() {
+  const seasonalProducts = (Admin.data.products || [])
+    .filter(product => product && product.seasonal)
+    .map(product => ({
+      id: String(product.id || ''),
+      name: String(product.name || ''),
+      description: String(product.description || ''),
+      image: String(product.image || ''),
+      badge: String(product.seasonalLabel || 'Temporada')
+    }))
+    .filter(product => product.name);
+  Admin.data.seasonalProducts = seasonalProducts;
+
   const payload = {
     settings: Admin.data.settings,
     services: Admin.data.services,
     products: Admin.data.products,
+    seasonalProducts,
     reviews: Admin.data.reviews,
     faqs: Admin.data.faqs
   };
@@ -508,17 +526,17 @@ function renderSummary() {
 function renderPendingBadge() {
   const badge = $('#pendingReviewsBadge');
   if (!badge) return;
-  const pending = (Admin.data?.reviews || []).filter(review => review.status === 'pending').length;
+  const pending = (Admin.data.reviews || []).filter(review => review.status === 'pending').length;
   badge.textContent = String(pending);
   badge.classList.toggle('has-pending', pending > 0);
-  badge.title = pending === 1 ? '1 reseña pendiente de aprobación' : pending + ' reseñas pendientes de aprobación';
+  badge.title = pending === 1  '1 reseña pendiente de aprobación' : pending + ' reseñas pendientes de aprobación';
 }
 
 // Trae solo las reseñas para que el contador se actualice sin recargar el panel.
 async function refreshPendingReviews() {
   if (!Admin.token || $('#dashboardView').hidden) return;
   try {
-    const data = Cloud.enabled ? await Cloud.loadAdminData() : await api('/api/admin');
+    const data = Cloud.enabled  await Cloud.loadAdminData() : await api('/api/admin');
     Admin.data.reviews = data.reviews || [];
     renderSummary();
     renderPendingBadge();
@@ -576,7 +594,7 @@ function renderServices() {
       icon.className = 'row-thumb';
       const thumb = document.createElement('img');
       const source = String(service.image || '');
-      thumb.src = /^https?:\/\//i.test(source) ? source : '../' + source.replace(/^\.\.\//, '');
+      thumb.src = /^https:\/\//i.test(source)  source : '../' + source.replace(/^\.\.\//, '');
       thumb.alt = '';
       thumb.loading = 'lazy';
       icon.appendChild(thumb);
@@ -660,8 +678,8 @@ async function saveService(event) {
     if (!item.title) { toast('Escribe el título del servicio.', 'error'); return; }
 
     const services = Admin.data.services || [];
-    const previous = id ? services.find(service => service.id === id) : null;
-    const previousImage = previous ? String(previous.image || '') : '';
+    const previous = id  services.find(service => service.id === id) : null;
+    const previousImage = previous  String(previous.image || '') : '';
     if (id) {
       const index = services.findIndex(service => service.id === id);
       if (index >= 0) services[index] = item;
@@ -686,7 +704,7 @@ async function saveService(event) {
     toast(err.message, 'error');
   } finally {
     submit.disabled = false;
-    submit.textContent = $('#serviceId').value ? 'Guardar cambios' : 'Guardar servicio';
+    submit.textContent = $('#serviceId').value  'Guardar cambios' : 'Guardar servicio';
   }
 }
 
@@ -699,7 +717,7 @@ function handleServiceAction(event) {
 
   if (button.dataset.action === 'edit') {
     openEditor('service', service);
-  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el servicio "' + service.title + '"?')) {
+  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el servicio "' + service.title + '"')) {
     Admin.data.services = Admin.data.services.filter(item => item.id !== id);
     saveState()
       .then(() => deleteImage(service.image))
@@ -722,7 +740,7 @@ function renderProducts() {
     const image = document.createElement('img');
     const source = String(product.image || '');
     image.src = source
-      ? (/^https?:\/\//i.test(source) ? source : '../' + source.replace(/^\.\.\//, ''))
+       (/^https:\/\//i.test(source)  source : '../' + source.replace(/^\.\.\//, ''))
       : '../img/producto-tarjetas.svg';
     image.alt = product.name;
     image.loading = 'lazy';
@@ -750,6 +768,11 @@ function resetProductForm() {
   $('#productForm').reset();
   $('#productId').value = '';
   $('#productFile').value = '';
+  const seasonal = $('#productSeasonal');
+  if (seasonal) seasonal.checked = false;
+  const label = $('#productSeasonalLabel');
+  if (label) label.value = 'Temporada';
+  syncSeasonalProductFields();
   $('#productSubmit').textContent = 'Guardar producto';
 }
 
@@ -760,7 +783,18 @@ function fillProductForm(product) {
   $('#productDescription').value = product.description || '';
   $('#productImage').value = product.image || '';
   $('#productFile').value = '';
+  const seasonal = $('#productSeasonal');
+  if (seasonal) seasonal.checked = !!product.seasonal;
+  const label = $('#productSeasonalLabel');
+  if (label) label.value = product.seasonalLabel || 'Temporada';
+  syncSeasonalProductFields();
   $('#productSubmit').textContent = 'Guardar cambios';
+}
+
+function syncSeasonalProductFields() {
+  const checked = !!($('#productSeasonal') && $('#productSeasonal').checked);
+  const wrap = $('#seasonalLabelWrap');
+  if (wrap) wrap.hidden = !checked;
 }
 
 function readFileAsDataUrl(file) {
@@ -784,8 +818,8 @@ function loadImageElement(src) {
 async function compressImageFile(file, options = {}) {
   const maxSize = Math.max(1, Number(options.maxSize) || 1600);
   const quality = Math.min(1, Math.max(0.1, Number(options.quality) || 0.85));
-  const mime = /^image\/(png|jpeg|webp)$/i.test(file.type) ? file.type : 'image/jpeg';
-  const ext = mime === 'image/png' ? 'png' : (mime === 'image/webp' ? 'webp' : 'jpg');
+  const mime = /^image\/(png|jpeg|webp)$/i.test(file.type)  file.type : 'image/jpeg';
+  const ext = mime === 'image/png'  'png' : (mime === 'image/webp'  'webp' : 'jpg');
 
   const dataUrl = await readFileAsDataUrl(file);
   const img = await loadImageElement(dataUrl);
@@ -861,13 +895,15 @@ async function saveProduct(event) {
       name: $('#productName').value.trim(),
       description: $('#productDescription').value.trim(),
       image: image || 'img/producto-tarjetas.svg',
-      badge: $('#productBadge').value.trim()
+      badge: $('#productBadge').value.trim(),
+      seasonal: !!($('#productSeasonal') && $('#productSeasonal').checked),
+      seasonalLabel: ($('#productSeasonalLabel')  $('#productSeasonalLabel').value.trim() : '') || 'Temporada'
     };
     if (!item.name) { toast('Escribe el nombre del producto.', 'error'); return; }
 
     const products = Admin.data.products || [];
-    const previous = id ? products.find(product => product.id === id) : null;
-    const previousImage = previous ? String(previous.image || '') : '';
+    const previous = id  products.find(product => product.id === id) : null;
+    const previousImage = previous  String(previous.image || '') : '';
     if (id) {
       const index = products.findIndex(product => product.id === id);
       if (index >= 0) products[index] = item;
@@ -892,7 +928,7 @@ async function saveProduct(event) {
     toast(err.message, 'error');
   } finally {
     submit.disabled = false;
-    submit.textContent = $('#productId').value ? 'Guardar cambios' : 'Guardar producto';
+    submit.textContent = $('#productId').value  'Guardar cambios' : 'Guardar producto';
   }
 }
 
@@ -905,13 +941,14 @@ function handleProductAction(event) {
 
   if (button.dataset.action === 'edit') {
     openEditor('product', product);
-  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el producto "' + product.name + '"?')) {
+  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el producto "' + product.name + '"')) {
     Admin.data.products = Admin.data.products.filter(item => item.id !== id);
     saveState()
       .then(() => deleteImage(product.image))
       .catch(err => toast(err.message, 'error'));
   }
 }
+
 
 /* --------------------------- Preguntas frecuentes ------------------------ */
 
@@ -929,7 +966,7 @@ function renderFaqs() {
 
     const icon = document.createElement('span');
     icon.className = 'row-icon';
-    icon.textContent = '?';
+    icon.textContent = '';
 
     const main = document.createElement('div');
     main.className = 'row-main';
@@ -999,7 +1036,7 @@ async function saveFaq(event) {
     toast(err.message, 'error');
   } finally {
     submit.disabled = false;
-    submit.textContent = $('#faqId').value ? 'Guardar cambios' : 'Guardar pregunta';
+    submit.textContent = $('#faqId').value  'Guardar cambios' : 'Guardar pregunta';
   }
 }
 
@@ -1012,7 +1049,7 @@ function handleFaqAction(event) {
 
   if (button.dataset.action === 'edit') {
     openEditor('faq', faq);
-  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar la pregunta "' + faq.question + '"?')) {
+  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar la pregunta "' + faq.question + '"')) {
     Admin.data.faqs = Admin.data.faqs.filter(item => item.id !== id);
     saveState().catch(err => toast(err.message, 'error'));
   }
@@ -1043,7 +1080,7 @@ function renderReviews() {
     main.className = 'row-main';
     const badge = document.createElement('span');
     badge.className = 'badge ' + review.status;
-    badge.textContent = review.status === 'pending' ? 'Pendiente' : review.status === 'approved' ? 'Publicada' : 'Rechazada';
+    badge.textContent = review.status === 'pending'  'Pendiente' : review.status === 'approved'  'Publicada' : 'Rechazada';
     const title = document.createElement('h3');
     title.textContent = review.name;
     const stars = document.createElement('span');
@@ -1076,10 +1113,10 @@ function handleReviewAction(event) {
   const action = button.dataset.action;
 
   if (action === 'delete') {
-    if (!confirm('¿Eliminar la reseña de ' + review.name + '?')) return;
+    if (!confirm('¿Eliminar la reseña de ' + review.name + '')) return;
     Admin.data.reviews = Admin.data.reviews.filter(item => item.id !== id);
   } else {
-    review.status = action === 'approve' ? 'approved' : 'rejected';
+    review.status = action === 'approve'  'approved' : 'rejected';
   }
   saveState().catch(err => toast(err.message, 'error'));
 }

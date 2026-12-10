@@ -148,5 +148,6 @@
     "salt": "2fd0dd4635805aa7657494101163acad",
     "hash": "70d2efe51d4f5bb090518cf85c21dcd3d6a1f0cd2e1d1bb23a13e5298cc14caf",
     "iterations": 120000
-  }
+  },
+  "seasonalProducts": []
 }

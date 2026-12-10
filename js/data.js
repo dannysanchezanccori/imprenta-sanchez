@@ -144,5 +144,6 @@ window.SITE_DATA_DEFAULT = {
       "question": "¿Cómo pido una cotización?",
       "answer": "Completa el configurador de pedido o escríbenos por WhatsApp con el producto, la cantidad, las medidas, el material y la fecha en que lo necesitas. La cotización no tiene ningún compromiso."
     }
-  ]
+  ],
+  "seasonalProducts": []
 };

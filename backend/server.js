@@ -61,7 +61,8 @@ function publicData(data) {
     services: data.services.map(s => ({ ...s })),
     products: data.products.map(p => ({ ...p })),
     reviews: data.reviews.filter(r => r.status === 'approved').map(r => ({ ...r })),
-    faqs: (data.faqs || []).map(f => ({ ...f }))
+    faqs: (data.faqs || []).map(f => ({ ...f })),
+    seasonalProducts: (data.seasonalProducts || []).map(p => ({ ...p }))
   };
 }
 
@@ -197,7 +198,9 @@ function normalizeState(body, previous) {
     name: str(p.name, 120),
     description: str(p.description, 500),
     image: str(p.image, 600) || 'img/producto-tarjetas.svg',
-    badge: str(p.badge, 60)
+    badge: str(p.badge, 60),
+    seasonal: !!p.seasonal,
+    seasonalLabel: str(p.seasonalLabel || 'Temporada', 60) || 'Temporada'
   })).filter(p => p.name) : previous.products;
 
   const reviews = Array.isArray(body.reviews) ? body.reviews.slice(0, 500).map(r => ({
@@ -209,13 +212,28 @@ function normalizeState(body, previous) {
     date: str(r.date || new Date().toISOString(), 40)
   })).filter(r => r.text) : previous.reviews;
 
-  const faqs = Array.isArray(body.faqs) ? body.faqs.slice(0, 100).map(f => ({
-    id: str(f.id || crypto.randomUUID(), 80),
-    question: str(f.question, 160),
-    answer: str(f.answer, 1200)
+    const faqs = Array.isArray(body.faqs) ? body.faqs.slice(0, 200).map((f, index) => ({
+    id: str(f.id || ('faq-' + (index + 1)), 80),
+    question: str(f.question, 200),
+    answer: str(f.answer, 2000)
   })).filter(f => f.question && f.answer) : (previous.faqs || []);
 
-  return { settings, services, products, reviews, faqs, admin: previous.admin };
+  const seasonalProductsRaw = Array.isArray(body.seasonalProducts) ? body.seasonalProducts : [];
+  const seasonalProducts = seasonalProductsRaw.length ? seasonalProductsRaw.slice(0, 100).map((p, index) => ({
+    id: str(p.id || ('season-' + (index + 1)), 80),
+    name: str(p.name, 120),
+    description: str(p.description, 500),
+    image: str(p.image, 600),
+    badge: str(p.badge, 60) || 'Temporada'
+  })).filter(p => p.name) : products.filter(p => p.seasonal).map(p => ({
+    id: p.id,
+    name: p.name,
+    description: p.description || '',
+    image: p.image || '',
+    badge: p.seasonalLabel || 'Temporada'
+  }));
+
+  return { settings, services, products, reviews, faqs, seasonalProducts, admin: previous.admin };
 }
 
 /* --------------------------------- API --------------------------------- */

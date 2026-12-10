@@ -67,12 +67,22 @@ def default_data():
 
 def public_data(data):
     """Nunca expone hash, salt ni credenciales."""
+    seasonal = [dict(p) for p in data.get('seasonalProducts', []) if isinstance(p, dict) and p.get('name')]
+    if not seasonal:
+        seasonal = [{
+            'id': p.get('id',''),
+            'name': p.get('name',''),
+            'description': p.get('description',''),
+            'image': p.get('image',''),
+            'badge': p.get('seasonalLabel') or 'Temporada'
+        } for p in data.get('products', []) if isinstance(p, dict) and p.get('seasonal') and p.get('name')]
     return {
         'settings': dict(data['settings']),
         'services': [dict(s) for s in data['services']],
         'products': [dict(p) for p in data['products']],
         'reviews': [dict(r) for r in data['reviews'] if r.get('status') == 'approved'],
-        'faqs': [dict(f) for f in data.get('faqs', [])]
+        'faqs': [dict(f) for f in data.get('faqs', [])],
+        'seasonalProducts': seasonal
     }
 
 
@@ -99,6 +109,8 @@ def load_data():
                 raise ValueError('estructura inválida')
         if not isinstance(data.get('faqs'), list):
             data['faqs'] = []
+        if not isinstance(data.get('seasonalProducts'), list):
+            data['seasonalProducts'] = []
         return data
     except Exception as exc:
         print('[AVISO] data.json no válido; se crean datos iniciales:', exc)
@@ -168,7 +180,9 @@ def normalize_state(body, previous):
                     'name': name,
                     'description': text(item.get('description'), 500),
                     'image': text(item.get('image'), 600) or 'img/producto-tarjetas.svg',
-                    'badge': text(item.get('badge'), 60)
+                    'badge': text(item.get('badge'), 60),
+                    'seasonal': bool(item.get('seasonal')),
+                    'seasonalLabel': text(item.get('seasonalLabel') or 'Temporada', 60) or 'Temporada'
                 })
     else:
         products = previous['products']
@@ -208,8 +222,28 @@ def normalize_state(body, previous):
     else:
         faqs = previous.get('faqs', [])
 
+    seasonal_products = []
+    if isinstance(body.get('seasonalProducts'), list):
+        for index, item in enumerate(body['seasonalProducts'][:100]):
+            if not isinstance(item, dict):
+                continue
+            name = text(item.get('name'), 120)
+            if name:
+                seasonal_products.append({
+                    'id': text(item.get('id') or ('season-' + str(index + 1)), 80),
+                    'name': name,
+                    'description': text(item.get('description'), 500),
+                    'image': text(item.get('image'), 600),
+                    'badge': text(item.get('badge') or 'Temporada', 60) or 'Temporada'
+                })
+    if not seasonal_products:
+        seasonal_products = [{
+            'id': p.get('id',''), 'name': p.get('name',''), 'description': p.get('description',''),
+            'image': p.get('image',''), 'badge': p.get('seasonalLabel') or 'Temporada'
+        } for p in products if p.get('seasonal') and p.get('name')]
+
     return {'settings': settings, 'services': services, 'products': products,
-            'reviews': reviews, 'faqs': faqs, 'admin': previous['admin']}
+            'reviews': reviews, 'faqs': faqs, 'seasonalProducts': seasonal_products, 'admin': previous['admin']}
 
 
 # --------------------------------- Servidor ---------------------------------

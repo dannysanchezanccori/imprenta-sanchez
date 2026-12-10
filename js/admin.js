@@ -269,7 +269,7 @@ function openEditor(kind, item = null) {
   document.body.classList.add('drawer-open');
 
   setTimeout(() => {
-    const field = isProduct ? $('#productName') : isFaq  $('#faqQuestion') : $('#serviceTitle');
+    const field = isProduct ? $('#productName') : (isFaq ? $('#faqQuestion') : $('#serviceTitle'));
     if (field && drawer.classList.contains('is-open')) field.focus();
   }, 320);
 }
@@ -740,7 +740,7 @@ function renderProducts() {
     const image = document.createElement('img');
     const source = String(product.image || '');
     image.src = source
-       (/^https:\/\//i.test(source) ? source : '../' + source.replace(/^\.\.\//, ''))
+      ? (/^https:\/\//i.test(source) ? source : '../' + source.replace(/^\.\.\//, ''))
       : '../img/producto-tarjetas.svg';
     image.alt = product.name;
     image.loading = 'lazy';

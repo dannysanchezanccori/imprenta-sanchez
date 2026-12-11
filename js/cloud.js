@@ -1,13 +1,11 @@
 /* ==========================================================================
-   IMPRENTA SANCHEZ — Adaptador de Supabase (JavaScript puro)
+   IMPRENTA SANCHEZ ÔÇö Adaptador de Supabase (JavaScript puro)
    --------------------------------------------------------------------------
    Cuando cloud-config.js tiene enabled: true, la web y el panel usan la API
    REST de Supabase en lugar del servidor local. No hay dependencias ni claves
-   secretas en el navegador: solo una clave pública y políticas RLS.
+   secretas en el navegador: solo una clave p├║blica y pol├¡ticas RLS.
    ========================================================================== */
-
 'use strict';
-
 const Cloud = (() => {
   const cfg = window.CLOUD_CONFIG || {};
   const configured = !!(cfg.enabled && cfg.url && cfg.anonKey &&
@@ -16,39 +14,33 @@ const Cloud = (() => {
   const base = String(cfg.url || '').replace(/\/+$/, '');
   const anonKey = String(cfg.anonKey || '');
   const bucket = String(cfg.storageBucket || 'imagenes');
-
   const TOKEN_KEY = 'is_admin_token';
   const REFRESH_KEY = 'is_admin_refresh';
   const EXPIRES_KEY = 'is_admin_expires';
   const EMAIL_KEY = 'is_admin_email';
-
   const eq = value => 'eq.' + encodeURIComponent(String(value));
-
   function buildHeaders(token, extra) {
     const headers = { apikey: anonKey, ...(extra || {}) };
     if (token) headers.Authorization = 'Bearer ' + token;
     return headers;
   }
-
   async function request(path, options = {}) {
     const { method = 'GET', body, token = null, headers: extraHeaders = {}, prefer = '' } = options;
     const headers = buildHeaders(token, extraHeaders);
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (prefer) headers.Prefer = prefer;
-
     const response = await fetch(base + path, {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body)
     });
-
     if (!response.ok) {
       let message = '';
       try {
         const data = await response.json();
         message = data.message || data.error_description || data.error || data.msg || '';
       } catch (_) { /* respuesta sin JSON */ }
-      const error = new Error(message || 'No se pudo completar la acción (' + response.status + ').');
+      const error = new Error(message || 'No se pudo completar la acci├│n (' + response.status + ').');
       error.status = response.status;
       throw error;
     }
@@ -56,7 +48,6 @@ const Cloud = (() => {
     const type = response.headers.get('content-type') || '';
     return type.includes('json') ? response.json() : response.text();
   }
-
   function setSession(data) {
     if (!data || !data.access_token) return;
     sessionStorage.setItem(TOKEN_KEY, data.access_token);
@@ -68,7 +59,6 @@ const Cloud = (() => {
     const email = (data.user && data.user.email) || sessionStorage.getItem(EMAIL_KEY) || '';
     if (email) sessionStorage.setItem(EMAIL_KEY, email);
   }
-
   async function signIn(email, password) {
     const data = await request('/auth/v1/token?grant_type=password', {
       method: 'POST',
@@ -78,7 +68,6 @@ const Cloud = (() => {
     setSession(data);
     return data;
   }
-
   async function refreshSession() {
     const refreshToken = sessionStorage.getItem(REFRESH_KEY);
     if (!refreshToken) return '';
@@ -94,11 +83,10 @@ const Cloud = (() => {
       return '';
     }
   }
-
   async function validAdminToken() {
     let token = sessionStorage.getItem(TOKEN_KEY) || '';
     if (!token) {
-      const error = new Error('Inicia sesión para continuar.');
+      const error = new Error('Inicia sesi├│n para continuar.');
       error.status = 401;
       throw error;
     }
@@ -106,7 +94,6 @@ const Cloud = (() => {
     if (expires && Date.now() >= expires) token = await refreshSession() || token;
     return token;
   }
-
   async function adminRequest(path, options = {}) {
     const token = await validAdminToken();
     try {
@@ -115,13 +102,12 @@ const Cloud = (() => {
       if (err.status !== 401) throw err;
       const fresh = await refreshSession();
       if (fresh) return request(path, { ...options, token: fresh });
-      const expired = new Error('Tu sesión ha expirado. Vuelve a iniciar sesión.');
+      const expired = new Error('Tu sesi├│n ha expirado. Vuelve a iniciar sesi├│n.');
       expired.status = 401;
       throw expired;
     }
   }
-
-  /* Nombres anteriores de las fotos, reemplazadas por versiones WebP más ligeras.
+  /* Nombres anteriores de las fotos, reemplazadas por versiones WebP m├ís ligeras.
      Se traducen al leer para que los registros ya guardados en Supabase sigan
      mostrando la imagen correcta sin necesidad de volver a guardarlos. */
   const LEGACY_IMAGES = {
@@ -130,7 +116,6 @@ const Cloud = (() => {
     'img/volante_2.jpeg': 'img/volante_2.webp',
     'img/formato_web.png': 'img/formato_web.webp'
   };
-
   function stripPosition(rows) {
     return (rows || []).map(row => {
       const clean = { ...row };
@@ -139,25 +124,22 @@ const Cloud = (() => {
       return clean;
     });
   }
-
   function mergeSeasonalFlags(products, seasonalItems) {
-    const list = Array.isArray(products) ? products : [];
-    const seasonal = Array.isArray(seasonalItems) ? seasonalItems : [];
+    const list = Array.isArray(seasonalItems) ? seasonalItems : [];
+    const base = Array.isArray(products) ? products.map(p => ({ ...p })) : [];
     const byId = new Map();
-    seasonal.forEach(item => { if (item && item.id) byId.set(String(item.id), item); });
-    return list.map(p => {
-      const s = byId.get(String(p.id));
-      return {
-        ...p,
-        seasonal: !!s,
-        seasonalLabel: (s && s.badge) || p.seasonalLabel || 'Temporada'
-      };
+    list.forEach(item => { if (item && item.id) byId.set(String(item.id), item); });
+    return base.map(p => {
+      const s = byId.get(String(p.id)) || list.find(item => item && !item.id && String(item.name || '').trim().toLowerCase() === String(p.name || '').trim().toLowerCase());
+      if (s) return { ...p, seasonal: true, seasonalLabel: (s.badge || p.seasonalLabel || 'Temporada') };
+      return { ...p, seasonal: !!p.seasonal, seasonalLabel: p.seasonalLabel || 'Temporada' };
     });
   }
+  const mergeSeasonalIntoProducts = mergeSeasonalFlags;
 
   /* Las preguntas frecuentes se guardan en la tabla site_settings con id "faqs"
      para no necesitar una tabla adicional. El valor puede ser una lista o un
-     objeto { items: [...] }. Si la fila aún no existe se usan las preguntas
+     objeto { items: [...] }. Si la fila a├║n no existe se usan las preguntas
      incluidas en js/data.js. */
     /* Las preguntas frecuentes y productos de temporada se guardan en site_settings
      (ids "faqs" y "seasonal_products") para no requerir tablas nuevas. */
@@ -173,11 +155,9 @@ const Cloud = (() => {
         answer: String(item.answer)
       }));
   }
-
   function fallbackFaqs() {
     return normalizeFaqs((window.SITE_DATA_DEFAULT || {}).faqs) || [];
   }
-
   function normalizeSeasonalProducts(value) {
     if (value == null) return null;
     const items = Array.isArray(value) ? value : value.items;
@@ -196,11 +176,9 @@ const Cloud = (() => {
         return clean;
       });
   }
-
   function fallbackSeasonalProducts() {
     return normalizeSeasonalProducts((window.SITE_DATA_DEFAULT || {}).seasonalProducts) || [];
   }
-
   async function ping() {
     if (!enabled) return false;
     try {
@@ -210,9 +188,7 @@ const Cloud = (() => {
       return false;
     }
   }
-
-  /* --------------------------- Web pública --------------------------- */
-
+  /* --------------------------- Web p├║blica --------------------------- */
   async function publicData() {
     const [settingsRows, faqRows, seasonalRows, services, products, reviews] = await Promise.all([
       request('/rest/v1/site_settings?select=value&id=' + eq('main'), { token: null }),
@@ -235,30 +211,22 @@ const Cloud = (() => {
     };
   }
 
-  async function loadPublicData() {
-    const [settingsRows, faqRows, seasonalRows, services, products] = await Promise.all([
-      request('/rest/v1/site_settings?select=value&id=' + eq('main'), { token: null }),
-      request('/rest/v1/site_settings?select=value&id=' + eq('faqs'), { token: null }),
-      request('/rest/v1/site_settings?select=value&id=' + eq('seasonal_products'), { token: null }),
-      request('/rest/v1/services?select=id,title,description,icon,image,position&order=position.asc,id.asc', { token: null }),
-      request('/rest/v1/products?select=id,name,description,image,badge,position&order=position.asc,id.asc', { token: null })
-    ]);
-    const reviews = await request(
-      '/rest/v1/reviews?select=id,name,text,rating,status,date&status=' + eq('approved') + '&order=date.desc',
-      { token: null }
-    ).catch(() => []);
-    const seasonalProducts = normalizeSeasonalProducts(seasonalRows[0] && seasonalRows[0].value) || fallbackSeasonalProducts();
-    return {
-      settings: (settingsRows[0] && settingsRows[0].value) ||
-        (window.SITE_DATA_DEFAULT || {}).settings || {},
-      services: stripPosition(services),
-      products: mergeSeasonalIntoProducts(stripPosition(products), seasonalProducts),
-      reviews: reviews || [],
-      faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs(),
-      seasonalProducts
-    };
+  async function insertReview(review) {
+    return request('/rest/v1/reviews', {
+      method: 'POST',
+      token: null,
+      body: {
+        id: String(review.id),
+        name: String(review.name),
+        text: String(review.text),
+        rating: Number(review.rating) || 5,
+        status: 'pending',
+        date: review.date
+      },
+      prefer: 'return=minimal'
+    });
   }
-
+  /* ----------------------------- Panel ------------------------------- */
   async function loadAdminData() {
     const [settingsRows, faqRows, seasonalRows, services, products, reviews] = await Promise.all([
       adminRequest('/rest/v1/site_settings?select=value&id=' + eq('main')),
@@ -281,7 +249,6 @@ const Cloud = (() => {
       admin: { username: email ? email.split('@')[0] : 'Administrador', email }
     };
   }
-
   async function syncTable(table, rows, previousRows, decorate) {
     const previous = Array.isArray(previousRows) ? previousRows : [];
     const currentIds = new Set((rows || []).map(row => String(row.id)));
@@ -298,7 +265,6 @@ const Cloud = (() => {
       prefer: 'resolution=merge-duplicates,return=minimal'
     });
   }
-
   async function saveState(payload, baseline) {
     await adminRequest('/rest/v1/site_settings', {
       method: 'POST',
@@ -325,14 +291,12 @@ const Cloud = (() => {
       (row, index) => ({ id: row.id, name: row.name, description: row.description, image: row.image, badge: row.badge, position: index }));
     await syncTable('reviews', payload.reviews, baseline && baseline.reviews);
   }
-
   async function uploadImage(file) {
     const token = await validAdminToken();
     const extension = (String(file.name || '').split('.').pop() || 'bin')
       .replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || 'bin';
     const filename = Date.now() + '_' + Math.random().toString(36).slice(2, 9) + '.' + extension;
     const endpoint = base + '/storage/v1/object/' + bucket + '/' + encodeURIComponent(filename);
-
     const send = authToken => fetch(endpoint, {
       method: 'POST',
       headers: {
@@ -343,7 +307,6 @@ const Cloud = (() => {
       },
       body: file
     });
-
     let response = await send(token);
     if (response.status === 401) {
       const fresh = await refreshSession();
@@ -359,21 +322,18 @@ const Cloud = (() => {
     }
     return base + '/storage/v1/object/public/' + bucket + '/' + filename;
   }
-
   async function deleteImage(path) {
     const value = String(path || '').trim();
     const baseUrl = base + '/storage/v1/object/public/' + bucket + '/';
     if (!value.startsWith(baseUrl)) return false;
     const name = decodeURIComponent(value.slice(baseUrl.length));
     if (!name || name.includes('..')) return false;
-
     const token = await validAdminToken();
     const endpoint = base + '/storage/v1/object/' + bucket + '/' + encodeURIComponent(name);
     const send = authToken => fetch(endpoint, {
       method: 'DELETE',
       headers: { apikey: anonKey, Authorization: 'Bearer ' + authToken }
     });
-
     let response = await send(token);
     if (response.status === 401) {
       const fresh = await refreshSession();
@@ -389,24 +349,21 @@ const Cloud = (() => {
     }
     return true;
   }
-
   async function updatePassword(current, next) {
     const email = sessionStorage.getItem(EMAIL_KEY);
-    if (!email) throw new Error('Vuelve a iniciar sesión para cambiar la contraseña.');
+    if (!email) throw new Error('Vuelve a iniciar sesi├│n para cambiar la contrase├▒a.');
     try {
       await signIn(email, current);
     } catch (_) {
-      throw new Error('La contraseña actual no es correcta.');
+      throw new Error('La contrase├▒a actual no es correcta.');
     }
     await adminRequest('/auth/v1/user', { method: 'PUT', body: { password: next } });
   }
-
   async function signOut() {
     const token = sessionStorage.getItem(TOKEN_KEY) || '';
     if (!token) return;
-    try { await request('/auth/v1/logout', { method: 'POST', token }); } catch (_) { /* sesión ya cerrada */ }
+    try { await request('/auth/v1/logout', { method: 'POST', token }); } catch (_) { /* sesi├│n ya cerrada */ }
   }
-
   return {
     enabled,
     ping,

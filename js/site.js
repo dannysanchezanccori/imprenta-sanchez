@@ -107,9 +107,31 @@ function initTheme() {
 function initVideo() {
   const video = $('#heroVideo');
   if (!video || typeof video.play !== 'function') return;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const smallScreen = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+  const saveData = !!(navigator.connection && navigator.connection.saveData);
+  const slowDevice = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4;
+  if (reduceMotion || smallScreen || saveData || slowDevice) {
+    try { video.pause(); } catch (_) {}
+    video.removeAttribute('autoplay');
+    video.preload = 'none';
+    video.querySelectorAll('source').forEach(source => source.remove());
+    video.removeAttribute('src');
+    try { video.load(); } catch (_) {}
+    video.style.display = 'none';
+    return;
+  }
+  const source = video.dataset.src || 'video/hero-compressed.mp4';
+  if (!video.querySelector('source') && !video.getAttribute('src')) {
+    const s = document.createElement('source');
+    s.src = source;
+    s.type = 'video/mp4';
+    video.appendChild(s);
+  }
+  video.preload = 'metadata';
   const playing = video.play();
   if (playing && typeof playing.catch === 'function') playing.catch(() => {
-    // Si el navegador bloquea la reproducción automática, se conserva el póster.
+    // Si el navegador bloquea la reproducci?n autom?tica, se conserva el p?ster.
   });
 }
 

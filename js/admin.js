@@ -204,8 +204,6 @@ function bindEvents() {
   $('#editorClose').addEventListener('click', closeEditor);
   $('#editorBackdrop').addEventListener('click', closeEditor);
   $('#serviceIcon').addEventListener('change', updateServiceIconPreview);
-  const seasonalToggle = $('#productSeasonal');
-  if (seasonalToggle) seasonalToggle.addEventListener('change', syncSeasonalProductFields);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && $('#editorDrawer').classList.contains('is-open')) closeEditor();
   });
@@ -222,6 +220,11 @@ function bindEvents() {
 
   $('#serviceList').addEventListener('click', handleServiceAction);
   $('#productList').addEventListener('click', handleProductAction);
+  $('#productList').addEventListener('change', (event) => { handleProductAction(event); handleProductSeasonLabel(event); });
+  $('#productList').addEventListener('focusout', (event) => {
+    const input = event.target.closest('input[data-action="seasonal-label"]');
+    if (input) handleProductSeasonLabel(event);
+  });
   $('#faqList').addEventListener('click', handleFaqAction);
   $('#reviewList').addEventListener('click', handleReviewAction);
   $('#reviewFilters').addEventListener('click', event => {
@@ -436,6 +439,7 @@ async function loadAdmin() {
       const data = await Cloud.loadAdminData();
       if (!Array.isArray(data.faqs)) data.faqs = [];
       if (!Array.isArray(data.seasonalProducts)) data.seasonalProducts = [];
+      mergeSeasonalFlags(data);
       Admin.data = data;
       Admin.baseline = JSON.parse(JSON.stringify(data));
       Admin.email = (data.admin && data.admin.email) || Admin.email;
@@ -453,6 +457,7 @@ async function loadAdmin() {
   try {
     const data = await api('/api/admin');
     if (!Array.isArray(data.faqs)) data.faqs = [];
+    mergeSeasonalFlags(data);
     Admin.data = data;
     Admin.baseline = JSON.parse(JSON.stringify(data));
     Admin.online = true;
@@ -513,6 +518,22 @@ async function saveState() {
   await loadAdmin();
   renderAll();
   toast('Cambios guardados y publicados.', 'success');
+}
+
+function mergeSeasonalFlags(data) {
+  if (!data || !Array.isArray(data.products)) return data;
+  const seasonalItems = Array.isArray(data.seasonalProducts) ? data.seasonalProducts : [];
+  const byId = new Map();
+  seasonalItems.forEach(item => { if (item && item.id) byId.set(String(item.id), item); });
+  data.products = data.products.map(product => {
+    const match = byId.get(String(product.id)) || seasonalItems.find(item => item && !item.id && String(item.name || '').trim().toLowerCase() === String(product.name || '').trim().toLowerCase());
+    if (match) {
+      return { ...product, seasonal: true, seasonalLabel: match.badge || product.seasonalLabel || 'Temporada' };
+    }
+    return { ...product, seasonal: !!product.seasonal, seasonalLabel: product.seasonalLabel || 'Temporada' };
+  });
+  if (!Array.isArray(data.seasonalProducts)) data.seasonalProducts = [];
+  return data;
 }
 
 function renderSummary() {
@@ -758,7 +779,43 @@ function renderProducts() {
       makeButton('Editar', 'ghost', 'edit', product.id),
       makeButton('Eliminar', 'danger', 'delete', product.id)
     );
-    body.append(title, description, actions);
+
+    const seasonWrap = document.createElement('div');
+    seasonWrap.className = 'product-seasonal-inline';
+    const seasonLabel = document.createElement('label');
+    seasonLabel.className = 'check-toggle check-toggle-compact';
+    const seasonInput = document.createElement('input');
+    seasonInput.type = 'checkbox';
+    seasonInput.checked = !!product.seasonal;
+    seasonInput.dataset.action = 'seasonal-toggle';
+    seasonInput.dataset.id = product.id;
+    seasonInput.setAttribute('aria-label', 'Producto de temporada');
+    const seasonUi = document.createElement('span');
+    seasonUi.className = 'check-toggle-ui';
+    seasonUi.setAttribute('aria-hidden', 'true');
+    const seasonText = document.createElement('span');
+    seasonText.className = 'check-toggle-text check-toggle-text-inline';
+    const seasonStrong = document.createElement('strong');
+    seasonStrong.textContent = 'PRODUCTO DE TEMPORADA';
+    seasonText.appendChild(seasonStrong);
+    seasonLabel.append(seasonInput, seasonUi, seasonText);
+
+    const seasonTagWrap = document.createElement('label');
+    seasonTagWrap.className = 'seasonal-tag-inline';
+    if (!product.seasonal) seasonTagWrap.hidden = true;
+    const seasonTagLabel = document.createElement('span');
+    seasonTagLabel.textContent = 'Etiqueta';
+    const seasonTagInput = document.createElement('input');
+    seasonTagInput.type = 'text';
+    seasonTagInput.maxLength = 60;
+    seasonTagInput.placeholder = 'Temporada';
+    seasonTagInput.value = product.seasonalLabel || 'Temporada';
+    seasonTagInput.dataset.action = 'seasonal-label';
+    seasonTagInput.dataset.id = product.id;
+    seasonTagWrap.append(seasonTagLabel, seasonTagInput);
+
+    seasonWrap.append(seasonLabel, seasonTagWrap);
+    body.append(title, description, actions, seasonWrap);
     card.append(image, body);
     list.appendChild(card);
   });
@@ -768,11 +825,6 @@ function resetProductForm() {
   $('#productForm').reset();
   $('#productId').value = '';
   $('#productFile').value = '';
-  const seasonal = $('#productSeasonal');
-  if (seasonal) seasonal.checked = false;
-  const label = $('#productSeasonalLabel');
-  if (label) label.value = 'Temporada';
-  syncSeasonalProductFields();
   $('#productSubmit').textContent = 'Guardar producto';
 }
 
@@ -783,19 +835,9 @@ function fillProductForm(product) {
   $('#productDescription').value = product.description || '';
   $('#productImage').value = product.image || '';
   $('#productFile').value = '';
-  const seasonal = $('#productSeasonal');
-  if (seasonal) seasonal.checked = !!product.seasonal;
-  const label = $('#productSeasonalLabel');
-  if (label) label.value = product.seasonalLabel || 'Temporada';
-  syncSeasonalProductFields();
   $('#productSubmit').textContent = 'Guardar cambios';
 }
 
-function syncSeasonalProductFields() {
-  const checked = !!($('#productSeasonal') && $('#productSeasonal').checked);
-  const wrap = $('#seasonalLabelWrap');
-  if (wrap) wrap.hidden = !checked;
-}
 
 function readFileAsDataUrl(file) {
   return new Promise((resolve, reject) => {
@@ -896,8 +938,8 @@ async function saveProduct(event) {
       description: $('#productDescription').value.trim(),
       image: image || 'img/producto-tarjetas.svg',
       badge: $('#productBadge').value.trim(),
-      seasonal: !!($('#productSeasonal') && $('#productSeasonal').checked),
-      seasonalLabel: ($('#productSeasonalLabel') ? $('#productSeasonalLabel').value.trim() : '') || 'Temporada'
+      seasonal: !!(previous && previous.seasonal),
+      seasonalLabel: (previous && previous.seasonalLabel) || 'Temporada'
     };
     if (!item.name) { toast('Escribe el nombre del producto.', 'error'); return; }
 
@@ -932,16 +974,40 @@ async function saveProduct(event) {
   }
 }
 
-function handleProductAction(event) {
+async function handleProductAction(event) {
+  const seasonToggle = event.target.closest('input[data-action="seasonal-toggle"]');
+  if (seasonToggle) {
+    if (event.type === 'click') return; // change handler se encarga
+    const product = (Admin.data.products || []).find(item => item.id === seasonToggle.dataset.id);
+    if (!product) return;
+    const prev = !!product.seasonal;
+    product.seasonal = !!seasonToggle.checked;
+    if (product.seasonal && !product.seasonalLabel) product.seasonalLabel = 'Temporada';
+    const wrap = seasonToggle.closest('.product-seasonal-inline');
+    const labelWrap = wrap ? wrap.querySelector('.seasonal-tag-inline') : null;
+    if (labelWrap) labelWrap.hidden = !product.seasonal;
+    try {
+      await saveState();
+    } catch (err) {
+      product.seasonal = prev;
+      seasonToggle.checked = prev;
+      if (labelWrap) labelWrap.hidden = !prev;
+      toast(err.message, 'error');
+    }
+    return;
+  }
+
+  if (event.target.closest('input[data-action="seasonal-label"]')) return;
+
   const button = event.target.closest('button[data-action]');
   if (!button) return;
   const id = button.dataset.id;
-  const product = Admin.data.products.find(item => item.id === id);
+  const product = (Admin.data.products || []).find(item => item.id === id);
   if (!product) return;
 
   if (button.dataset.action === 'edit') {
     openEditor('product', product);
-  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el producto "' + product.name + '"')) {
+  } else if (button.dataset.action === 'delete' && confirm('?Eliminar el producto "' + product.name + '"')) {
     Admin.data.products = Admin.data.products.filter(item => item.id !== id);
     saveState()
       .then(() => deleteImage(product.image))
@@ -949,6 +1015,27 @@ function handleProductAction(event) {
   }
 }
 
+async function handleProductSeasonLabel(event) {
+  const input = event.target.closest('input[data-action="seasonal-label"]');
+  if (!input) return;
+  const product = (Admin.data.products || []).find(item => item.id === input.dataset.id);
+  if (!product) return;
+  const next = input.value.trim() || 'Temporada';
+  if ((product.seasonalLabel || 'Temporada') === next) {
+    input.value = next;
+    return;
+  }
+  const previous = product.seasonalLabel || 'Temporada';
+  product.seasonalLabel = next;
+  input.value = next;
+  try {
+    await saveState();
+  } catch (err) {
+    product.seasonalLabel = previous;
+    input.value = previous;
+    toast(err.message, 'error');
+  }
+}
 
 /* --------------------------- Preguntas frecuentes ------------------------ */
 

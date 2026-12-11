@@ -321,6 +321,15 @@ img:hover { transform: scale(1.04); }
 .login-curtain-logo:hover { transition: none; transform: none; }
 
 /* Toggle on/off (producto de temporada) */
+.product-seasonal-inline { margin-top: 10px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.check-toggle-compact { gap:10px; }
+.check-toggle-compact .check-toggle-ui { width:56px; min-width:56px; height:30px; flex-basis:56px; }
+.check-toggle-compact .check-toggle-ui::after { width:22px; height:22px; top:4px; left:4px; }
+.check-toggle-compact input:checked + .check-toggle-ui::after { transform: translateX(26px); }
+.check-toggle-compact .check-toggle-text strong { font-size:.78rem; letter-spacing:.02em; }
+.seasonal-tag-inline { display:inline-flex; align-items:center; gap:8px; font-size:.76rem; color:var(--muted); }
+.seasonal-tag-inline input { width:150px; max-width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:9px; background:var(--field-bg); color:var(--ink); font-size:.76rem; }
+.seasonal-tag-inline input:focus { outline:none; border-color:var(--blue); box-shadow:0 0 0 3px rgba(0,61,142,.08); background:var(--white); }
 .seasonal-toggle-field { align-content: end; }
 .check-toggle { display: flex; align-items: center; gap: 14px; cursor: pointer; user-select: none; position: relative; flex-wrap: nowrap; }
 .check-toggle input { position: absolute !important; opacity: 0 !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: 0 !important; border: 0 !important; pointer-events: none !important; }

@@ -228,30 +228,36 @@ const Cloud = (() => {
     return {
       settings,
       services: stripPosition(services),
-      products: mergeSeasonalFlags(stripPosition(products), seasonalProducts),
+      products: mergeSeasonalIntoProducts(stripPosition(products), seasonalProducts),
       reviews: reviews || [],
       faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs(),
       seasonalProducts
     };
   }
 
-  async function insertReview(review) {
-    return request('/rest/v1/reviews', {
-      method: 'POST',
-      token: null,
-      body: {
-        id: String(review.id),
-        name: String(review.name),
-        text: String(review.text),
-        rating: Number(review.rating) || 5,
-        status: 'pending',
-        date: review.date
-      },
-      prefer: 'return=minimal'
-    });
+  async function loadPublicData() {
+    const [settingsRows, faqRows, seasonalRows, services, products] = await Promise.all([
+      request('/rest/v1/site_settings?select=value&id=' + eq('main'), { token: null }),
+      request('/rest/v1/site_settings?select=value&id=' + eq('faqs'), { token: null }),
+      request('/rest/v1/site_settings?select=value&id=' + eq('seasonal_products'), { token: null }),
+      request('/rest/v1/services?select=id,title,description,icon,image,position&order=position.asc,id.asc', { token: null }),
+      request('/rest/v1/products?select=id,name,description,image,badge,position&order=position.asc,id.asc', { token: null })
+    ]);
+    const reviews = await request(
+      '/rest/v1/reviews?select=id,name,text,rating,status,date&status=' + eq('approved') + '&order=date.desc',
+      { token: null }
+    ).catch(() => []);
+    const seasonalProducts = normalizeSeasonalProducts(seasonalRows[0] && seasonalRows[0].value) || fallbackSeasonalProducts();
+    return {
+      settings: (settingsRows[0] && settingsRows[0].value) ||
+        (window.SITE_DATA_DEFAULT || {}).settings || {},
+      services: stripPosition(services),
+      products: mergeSeasonalIntoProducts(stripPosition(products), seasonalProducts),
+      reviews: reviews || [],
+      faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs(),
+      seasonalProducts
+    };
   }
-
-  /* ----------------------------- Panel ------------------------------- */
 
   async function loadAdminData() {
     const [settingsRows, faqRows, seasonalRows, services, products, reviews] = await Promise.all([
@@ -263,14 +269,15 @@ const Cloud = (() => {
       adminRequest('/rest/v1/reviews?select=id,name,text,rating,status,date&order=date.desc')
     ]);
     const email = sessionStorage.getItem(EMAIL_KEY) || '';
+    const seasonalProducts = normalizeSeasonalProducts(seasonalRows[0] && seasonalRows[0].value) || fallbackSeasonalProducts();
     return {
       settings: (settingsRows[0] && settingsRows[0].value) ||
         (window.SITE_DATA_DEFAULT || {}).settings || {},
       services: stripPosition(services),
-      products: stripPosition(products),
+      products: mergeSeasonalIntoProducts(stripPosition(products), seasonalProducts),
       reviews: reviews || [],
       faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs(),
-      seasonalProducts: normalizeSeasonalProducts(seasonalRows[0] && seasonalRows[0].value) || fallbackSeasonalProducts(),
+      seasonalProducts,
       admin: { username: email ? email.split('@')[0] : 'Administrador', email }
     };
   }

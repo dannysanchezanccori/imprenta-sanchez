@@ -2,7 +2,7 @@
 -- Se ejecuta después de setup.sql. on conflict do nothing: no sobrescribe cambios posteriores.
 
 insert into public.site_settings (id, value) values
-  ('main', '{"brand": "Imprenta Sanchez", "slogan": "Tu idea, impresa con excelencia.", "whatsapp": "984508211", "email": "imprentasannchez@gmail.com", "address": "Tres Cruces de Oro 486 – Centro Comercial La Frontera, Int. 104", "hours": "Lunes a viernes, 9:00 a.m. – 7:00 p.m. · Sábados, 9:00 a.m. – 1:00 p.m.", "facebook": "", "instagram": "", "tiktok": ""}'::jsonb)
+  ('main', '{"brand": "Imprenta Sanchez", "slogan": "Tu idea, impresa con excelencia.", "whatsapp": "984508211", "email": "imprentasannchez@gmail.com", "address": "Tres Cruces de Oro 486 – Centro Comercial La Frontera, Int. 104", "hours": "Lunes a viernes, 9:00 a.m. – 7:00 p.m. · Sábados, 9:00 a.m. – 1:00 p.m.", "facebook": "", "instagram": "", "tiktok": "", "heroPhoto1": "", "heroPhoto2": "", "heroPhoto3": ""}'::jsonb)
 on conflict (id) do nothing;
 
 -- Preguntas frecuentes: se guardan en site_settings para no necesitar otra tabla.

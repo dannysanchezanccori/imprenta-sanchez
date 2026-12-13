@@ -263,6 +263,24 @@ function applySettings() {
       socials.appendChild(link);
     });
   }
+
+  renderHeroPhotos(s);
+}
+
+/* Fotos del inicio (collage). Se administran desde el panel. */
+function renderHeroPhotos(s) {
+  const photos = [
+    ['#heroPhotoMain', s.heroPhoto1, 'img/hero-poster.webp'],
+    ['#heroPhotoA', s.heroPhoto2, 'img/volante_servicios.webp'],
+    ['#heroPhotoB', s.heroPhoto3, 'img/formato_web.webp']
+  ];
+  photos.forEach(([selector, value, fallback]) => {
+    const img = $(selector);
+    if (!img) return;
+    const source = String(value || '').trim() || fallback;
+    if (img.getAttribute('src') !== source) img.src = source;
+    img.onerror = () => { img.onerror = null; img.src = fallback; };
+  });
 }
 
 /* ------------------------------ Servicios -------------------------------- */
@@ -708,9 +726,9 @@ function initCarousel(track, previousButton, nextButton, options = {}) {
 }
 
 function initCarousels() {
-  initCarousel($('#productsTrack'), $('#productsPrev'), $('#productsNext'), { step: 'card', auto: true, interval: 4000 });
-  initCarousel($('#servicesGrid'), $('#servicesPrev'), $('#servicesNext'), { step: 'card', auto: true, interval: 4000 });
-  initCarousel($('#reviewsTrack'), $('#reviewsPrev'), $('#reviewsNext'), { step: 'card', auto: true, interval: 4000 });
+  initCarousel($('#productsTrack'), $('#productsPrev'), $('#productsNext'), { step: 'card', auto: true, interval: 2500 });
+  initCarousel($('#servicesGrid'), $('#servicesPrev'), $('#servicesNext'), { step: 'card', auto: true, interval: 2500 });
+  initCarousel($('#reviewsTrack'), $('#reviewsPrev'), $('#reviewsNext'), { step: 'card', auto: true, interval: 2500 });
 }
 
 /* --------------------------- Configurador pedido ------------------------- */

@@ -179,9 +179,9 @@ const str = (value, max) => String(value == null ? '' : value).trim().slice(0, m
 function normalizeState(body, previous) {
   if (!body || typeof body !== 'object') throw new Error('Datos inválidos');
   const settings = { ...previous.settings };
-  for (const key of ['brand', 'slogan', 'whatsapp', 'email', 'address', 'hours', 'facebook', 'instagram', 'tiktok']) {
+  for (const key of ['brand', 'slogan', 'whatsapp', 'email', 'address', 'hours', 'facebook', 'instagram', 'tiktok', 'heroPhoto1', 'heroPhoto2', 'heroPhoto3']) {
     if (Object.prototype.hasOwnProperty.call(body.settings || {}, key)) {
-      settings[key] = str(body.settings[key], key === 'address' ? 300 : 160);
+      settings[key] = str(body.settings[key], key.startsWith('heroPhoto') ? 600 : (key === 'address' ? 300 : 160));
     }
   }
 

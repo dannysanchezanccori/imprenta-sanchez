@@ -209,6 +209,15 @@ function bindEvents() {
   });
 
   $('#businessForm').addEventListener('submit', saveBusiness);
+  HERO_PHOTOS.forEach(photo => {
+    const input = $('#' + photo.file);
+    if (!input) return;
+    input.addEventListener('change', () => {
+      const file = input.files && input.files[0];
+      const img = $('#' + photo.preview);
+      if (file && img) img.src = URL.createObjectURL(file);
+    });
+  });
   $('#serviceForm').addEventListener('submit', saveService);
   $('#serviceCancel').addEventListener('click', closeEditor);
   $('#productForm').addEventListener('submit', saveProduct);
@@ -570,6 +579,19 @@ async function refreshPendingReviews() {
 
 /* ---------------------------- Datos del negocio -------------------------- */
 
+/* Fotos del collage del inicio: las 3 se pueden subir desde el panel. */
+const HERO_PHOTOS = [
+  { url: 'setHeroPhoto1', file: 'setHeroPhoto1File', preview: 'heroPhoto1Preview', key: 'heroPhoto1', fallback: 'img/hero-poster.webp' },
+  { url: 'setHeroPhoto2', file: 'setHeroPhoto2File', preview: 'heroPhoto2Preview', key: 'heroPhoto2', fallback: 'img/volante_servicios.webp' },
+  { url: 'setHeroPhoto3', file: 'setHeroPhoto3File', preview: 'heroPhoto3Preview', key: 'heroPhoto3', fallback: 'img/formato_web.webp' }
+];
+
+function previewImagePath(value, fallback) {
+  const source = String(value || '').trim() || fallback;
+  if (/^(https?:|data:|blob:)/i.test(source)) return source;
+  return '../' + source.replace(/^\.\.\//, '');
+}
+
 function renderBusiness() {
   const s = Admin.data.settings || {};
   const fields = {
@@ -578,23 +600,53 @@ function renderBusiness() {
     setInstagram: 'instagram', setTiktok: 'tiktok'
   };
   Object.entries(fields).forEach(([id, key]) => { $('#' + id).value = s[key] || ''; });
+  HERO_PHOTOS.forEach(photo => {
+    const input = $('#' + photo.url);
+    if (input) input.value = s[photo.key] || '';
+    const img = $('#' + photo.preview);
+    if (img) img.src = previewImagePath(s[photo.key], photo.fallback);
+  });
 }
 
 async function saveBusiness(event) {
   event.preventDefault();
-  Admin.data.settings = {
-    ...Admin.data.settings,
-    brand: $('#setBrand').value.trim(),
-    slogan: $('#setSlogan').value.trim(),
-    whatsapp: $('#setWhatsapp').value.replace(/\D/g, ''),
-    email: $('#setEmail').value.trim(),
-    address: $('#setAddress').value.trim(),
-    hours: $('#setHours').value.trim(),
-    facebook: $('#setFacebook').value.trim(),
-    instagram: $('#setInstagram').value.trim(),
-    tiktok: $('#setTiktok').value.trim()
-  };
-  try { await saveState(); } catch (err) { toast(err.message, 'error'); }
+  const submit = event.submitter || null;
+  if (submit) { submit.disabled = true; }
+  try {
+    const settings = {
+      ...Admin.data.settings,
+      brand: $('#setBrand').value.trim(),
+      slogan: $('#setSlogan').value.trim(),
+      whatsapp: $('#setWhatsapp').value.replace(/\D/g, ''),
+      email: $('#setEmail').value.trim(),
+      address: $('#setAddress').value.trim(),
+      hours: $('#setHours').value.trim(),
+      facebook: $('#setFacebook').value.trim(),
+      instagram: $('#setInstagram').value.trim(),
+      tiktok: $('#setTiktok').value.trim()
+    };
+
+    for (const photo of HERO_PHOTOS) {
+      let value = $('#' + photo.url).value.trim();
+      const fileInput = $('#' + photo.file);
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (file) {
+        value = await uploadImage(file);
+        $('#' + photo.url).value = value;
+        fileInput.value = '';
+        const img = $('#' + photo.preview);
+        if (img) img.src = previewImagePath(value, photo.fallback);
+      }
+      settings[photo.key] = value;
+    }
+
+    Admin.data.settings = settings;
+    await saveState();
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    if (submit) { submit.disabled = false; }
+  }
 }
 
 /* -------------------------------- Servicios ------------------------------ */
@@ -932,6 +984,9 @@ async function saveProduct(event) {
       $('#productFile').value = '';
     }
 
+    const products = Admin.data.products || [];
+    const previous = id ? products.find(product => product.id === id) : null;
+
     const item = {
       id: id || 'prod_' + Date.now(),
       name: $('#productName').value.trim(),
@@ -943,8 +998,6 @@ async function saveProduct(event) {
     };
     if (!item.name) { toast('Escribe el nombre del producto.', 'error'); return; }
 
-    const products = Admin.data.products || [];
-    const previous = id ? products.find(product => product.id === id) : null;
     const previousImage = previous ? String(previous.image || '') : '';
     if (id) {
       const index = products.findIndex(product => product.id === id);

@@ -147,9 +147,11 @@ def normalize_state(body, previous):
     settings = dict(previous['settings'])
     incoming = body.get('settings') or {}
     for key in ('brand', 'slogan', 'whatsapp', 'email', 'address', 'hours',
-                'facebook', 'instagram', 'tiktok'):
+                'facebook', 'instagram', 'tiktok',
+                'heroPhoto1', 'heroPhoto2', 'heroPhoto3'):
         if key in incoming:
-            settings[key] = text(incoming[key], 300 if key == 'address' else 160)
+            limit = 600 if key.startswith('heroPhoto') else (300 if key == 'address' else 160)
+            settings[key] = text(incoming[key], limit)
 
     if isinstance(body.get('services'), list):
         services = []

@@ -10,7 +10,10 @@ window.SITE_DATA_DEFAULT = {
     "hours": "Lunes a viernes, 9:00 a.m. – 7:00 p.m. · Sábados, 9:00 a.m. – 1:00 p.m.",
     "facebook": "",
     "instagram": "",
-    "tiktok": ""
+    "tiktok": "",
+    "heroPhoto1": "",
+    "heroPhoto2": "",
+    "heroPhoto3": ""
   },
   "services": [
     {

@@ -343,3 +343,16 @@ img:hover { transform: scale(1.04); }
 .check-toggle-text small { font-size: .74rem; color: var(--muted); line-height: 1.45; margin: 0; }
 .check-toggle-text-inline { min-width: 0; }
 
+
+/* Fotos del inicio (collage) */
+.image-field { display: flex; gap: 14px; align-items: flex-start; }
+.image-field + .image-field { margin-top: 0; }
+.image-preview { width: 128px; height: 96px; flex: 0 0 128px; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: var(--field-bg); }
+.image-field-row { flex: 1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.image-field-row input[type="text"] { flex: 1; min-width: 160px; }
+.file-btn { cursor: pointer; display: inline-flex; align-items: center; white-space: nowrap; }
+@media (max-width: 560px) {
+  .image-field { flex-direction: column; }
+  .image-preview { width: 100%; height: 150px; flex: none; }
+  .image-field-row { width: 100%; }
+}

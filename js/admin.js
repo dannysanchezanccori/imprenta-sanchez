@@ -599,7 +599,10 @@ function renderBusiness() {
     setAddress: 'address', setHours: 'hours', setFacebook: 'facebook',
     setInstagram: 'instagram', setTiktok: 'tiktok'
   };
-  Object.entries(fields).forEach(([id, key]) => { $('#' + id).value = s[key] || ''; });
+  Object.entries(fields).forEach(([id, key]) => {
+    const el = $('#' + id);
+    if (el) el.value = s[key] || '';
+  });
   HERO_PHOTOS.forEach(photo => {
     const input = $('#' + photo.url);
     if (input) input.value = s[photo.key] || '';
@@ -613,26 +616,31 @@ async function saveBusiness(event) {
   const submit = event.submitter || null;
   if (submit) { submit.disabled = true; }
   try {
+    const val = (id) => {
+      const el = $('#' + id);
+      return el ? el.value : '';
+    };
     const settings = {
       ...Admin.data.settings,
-      brand: $('#setBrand').value.trim(),
-      slogan: $('#setSlogan').value.trim(),
-      whatsapp: $('#setWhatsapp').value.replace(/\D/g, ''),
-      email: $('#setEmail').value.trim(),
-      address: $('#setAddress').value.trim(),
-      hours: $('#setHours').value.trim(),
-      facebook: $('#setFacebook').value.trim(),
-      instagram: $('#setInstagram').value.trim(),
-      tiktok: $('#setTiktok').value.trim()
+      brand: val('setBrand').trim(),
+      slogan: val('setSlogan').trim(),
+      whatsapp: val('setWhatsapp').replace(/\D/g, ''),
+      email: val('setEmail').trim(),
+      address: val('setAddress').trim(),
+      hours: val('setHours').trim(),
+      facebook: val('setFacebook').trim(),
+      instagram: val('setInstagram').trim(),
+      tiktok: val('setTiktok').trim()
     };
 
     for (const photo of HERO_PHOTOS) {
-      let value = $('#' + photo.url).value.trim();
+      const urlInput = $('#' + photo.url);
+      let value = urlInput ? urlInput.value.trim() : String((Admin.data.settings || {})[photo.key] || '');
       const fileInput = $('#' + photo.file);
       const file = fileInput && fileInput.files && fileInput.files[0];
       if (file) {
         value = await uploadImage(file);
-        $('#' + photo.url).value = value;
+        if (urlInput) urlInput.value = value;
         fileInput.value = '';
         const img = $('#' + photo.preview);
         if (img) img.src = previewImagePath(value, photo.fallback);

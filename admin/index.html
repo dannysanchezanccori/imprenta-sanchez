@@ -180,6 +180,40 @@
                   <label for="setTiktok">TikTok (URL)</label>
                   <input id="setTiktok" type="text" maxlength="160" placeholder="https://tiktok.com/...">
                 </div>
+                <div class="field full">
+                  <label>Fotos del inicio (portada)</label>
+                  <small>Se muestran en la portada: 1 foto grande a la izquierda y 2 pequeñas a la derecha. Si dejas una vacía, se usa una imagen por defecto.</small>
+                </div>
+                <div class="field full">
+                  <label for="setHeroPhoto1">Foto grande</label>
+                  <div class="image-field">
+                    <img id="heroPhoto1Preview" class="image-preview" alt="" src="../img/hero-poster.webp">
+                    <div class="image-field-row">
+                      <input id="setHeroPhoto1" type="text" maxlength="300" placeholder="URL o ruta de la imagen">
+                      <label class="btn ghost file-btn">Subir imagen<input id="setHeroPhoto1File" type="file" accept="image/*" hidden></label>
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="setHeroPhoto2">Foto pequeña (arriba)</label>
+                  <div class="image-field">
+                    <img id="heroPhoto2Preview" class="image-preview" alt="" src="../img/volante_servicios.webp">
+                    <div class="image-field-row">
+                      <input id="setHeroPhoto2" type="text" maxlength="300" placeholder="URL o ruta de la imagen">
+                      <label class="btn ghost file-btn">Subir imagen<input id="setHeroPhoto2File" type="file" accept="image/*" hidden></label>
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="setHeroPhoto3">Foto pequeña (abajo)</label>
+                  <div class="image-field">
+                    <img id="heroPhoto3Preview" class="image-preview" alt="" src="../img/formato_web.webp">
+                    <div class="image-field-row">
+                      <input id="setHeroPhoto3" type="text" maxlength="300" placeholder="URL o ruta de la imagen">
+                      <label class="btn ghost file-btn">Subir imagen<input id="setHeroPhoto3File" type="file" accept="image/*" hidden></label>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div class="form-actions"><button class="btn primary" type="submit">Guardar cambios</button></div>
             </form>

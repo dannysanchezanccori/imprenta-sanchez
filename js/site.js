@@ -110,29 +110,34 @@ function initVideo() {
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const smallScreen = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
   const saveData = !!(navigator.connection && navigator.connection.saveData);
-  const slowDevice = typeof navigator.hardwareConcurrency === 'number' && navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4;
-  if (reduceMotion || smallScreen || saveData || slowDevice) {
+  // Optimizaci?n: en m?vil/ahorro de datos/reducir movimiento no cargamos el video (evita lag). En desktop s? se reproduce.
+  if (reduceMotion || smallScreen || saveData) {
     try { video.pause(); } catch (_) {}
     video.removeAttribute('autoplay');
     video.preload = 'none';
     video.querySelectorAll('source').forEach(source => source.remove());
     video.removeAttribute('src');
-    try { video.load(); } catch (_) {}
     video.style.display = 'none';
     return;
   }
+  video.style.display = '';
   const source = video.dataset.src || 'video/hero-compressed.mp4';
-  if (!video.querySelector('source') && !video.getAttribute('src')) {
+  if (!video.querySelector('source')) {
     const s = document.createElement('source');
     s.src = source;
     s.type = 'video/mp4';
     video.appendChild(s);
+    video.load();
   }
   video.preload = 'metadata';
-  const playing = video.play();
-  if (playing && typeof playing.catch === 'function') playing.catch(() => {
-    // Si el navegador bloquea la reproducci?n autom?tica, se conserva el p?ster.
-  });
+  const play = () => {
+    const playing = video.play();
+    if (playing && typeof playing.catch === 'function') playing.catch(() => {
+      // Si el navegador bloquea la reproducci?n autom?tica, se conserva el p?ster.
+    });
+  };
+  if (video.readyState >= 2) play();
+  else video.addEventListener('loadeddata', play, { once: true });
 }
 
 /* ----------------------------- Inicialización ---------------------------- */

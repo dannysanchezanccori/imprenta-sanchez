@@ -60,7 +60,7 @@ def default_data():
             'hours': 'Lunes a viernes, 9:00 – 19:00 · Sábados, 9:00 – 13:00',
             'facebook': '', 'instagram': '', 'tiktok': ''
         },
-        'services': [], 'products': [], 'reviews': [], 'faqs': [],
+        'services': [], 'products': [], 'reviews': [], 'faqs': [], 'gallery': [],
         'admin': dict(SEED_ADMIN)
     }
 
@@ -208,44 +208,38 @@ def normalize_state(body, previous):
     else:
         reviews = previous['reviews']
 
+    if isinstance(body.get('gallery'), list):
+        gallery = []
+        for item in body['gallery'][:200]:
+            if not isinstance(item, dict):
+                continue
+            image = text(item.get('image'), 600)
+            title = text(item.get('title'), 120)
+            description = text(item.get('description'), 300)
+            if image or title:
+                gallery.append({
+                    'id': text(item.get('id') or secrets.token_hex(8), 80),
+                    'title': title,
+                    'description': description,
+                    'image': image
+                })
+    else:
+        gallery = previous.get('gallery', [])
+
     if isinstance(body.get('faqs'), list):
         faqs = []
         for item in body['faqs'][:100]:
             if not isinstance(item, dict):
                 continue
-            question = text(item.get('question'), 160)
-            answer = text(item.get('answer'), 1200)
-            if question and answer:
-                faqs.append({
-                    'id': text(item.get('id') or secrets.token_hex(8), 80),
-                    'question': question,
-                    'answer': answer
-                })
+            q = text(item.get('q'), 200)
+            a = text(item.get('a'), 1200)
+            if q and a:
+                faqs.append({'id': text(item.get('id') or secrets.token_hex(8), 80), 'q': q, 'a': a})
     else:
         faqs = previous.get('faqs', [])
 
-    seasonal_products = []
-    if isinstance(body.get('seasonalProducts'), list):
-        for index, item in enumerate(body['seasonalProducts'][:100]):
-            if not isinstance(item, dict):
-                continue
-            name = text(item.get('name'), 120)
-            if name:
-                seasonal_products.append({
-                    'id': text(item.get('id') or ('season-' + str(index + 1)), 80),
-                    'name': name,
-                    'description': text(item.get('description'), 500),
-                    'image': text(item.get('image'), 600),
-                    'badge': text(item.get('badge') or 'Temporada', 60) or 'Temporada'
-                })
-    if not seasonal_products:
-        seasonal_products = [{
-            'id': p.get('id',''), 'name': p.get('name',''), 'description': p.get('description',''),
-            'image': p.get('image',''), 'badge': p.get('seasonalLabel') or 'Temporada'
-        } for p in products if p.get('seasonal') and p.get('name')]
-
     return {'settings': settings, 'services': services, 'products': products,
-            'reviews': reviews, 'faqs': faqs, 'seasonalProducts': seasonal_products, 'admin': previous['admin']}
+            'reviews': reviews, 'faqs': faqs, 'gallery': gallery, 'seasonalProducts': seasonal_products, 'admin': previous['admin']}
 
 
 # --------------------------------- Servidor ---------------------------------

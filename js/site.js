@@ -110,8 +110,8 @@ function initVideo() {
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const smallScreen = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
   const saveData = !!(navigator.connection && navigator.connection.saveData);
-  // Optimizaci?n: en m?vil/ahorro de datos/reducir movimiento no cargamos el video (evita lag). En desktop s? se reproduce.
-  if (reduceMotion || smallScreen || saveData) {
+  // Optimizaci?n: en m?vil/ahorro de datos no cargamos el video (evita lag). En desktop s? se reproduce.
+  if (smallScreen || saveData) {
     try { video.pause(); } catch (_) {}
     video.removeAttribute('autoplay');
     video.preload = 'none';
@@ -193,6 +193,7 @@ function renderAll() {
   renderSeasonProducts();
   renderServices();
   renderProducts();
+  renderGallery();
   renderReviews();
   renderFaqs();
   fillOrderProducts();
@@ -333,6 +334,45 @@ function renderServices() {
   });
 }
 
+
+/* -------------------------------- Galer?a -------------------------------- */
+
+function renderGallery() {
+  const grid = $('#galleryGrid');
+  const empty = $('#galleryEmpty');
+  if (!grid) return;
+  const items = (App.data.gallery || []).filter(item => item && (item.image || item.title));
+  grid.innerHTML = '';
+  if (empty) empty.hidden = items.length > 0;
+  items.forEach((item) => {
+    const figure = document.createElement('figure');
+    figure.className = 'gallery-item';
+    const img = document.createElement('img');
+    img.src = item.image || 'img/hero-poster.webp';
+    img.alt = item.title || 'Trabajo realizado';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.onerror = () => { img.onerror = null; img.src = 'img/hero-poster.webp'; };
+    figure.appendChild(img);
+
+    if (item.title || item.description) {
+      const cap = document.createElement('figcaption');
+      cap.className = 'gallery-cap';
+      if (item.title) {
+        const t = document.createElement('strong');
+        t.textContent = item.title;
+        cap.appendChild(t);
+      }
+      if (item.description) {
+        const d = document.createElement('span');
+        d.textContent = item.description;
+        cap.appendChild(d);
+      }
+      figure.appendChild(cap);
+    }
+    grid.appendChild(figure);
+  });
+}
 function renderProducts() {
   const track = $('#productsTrack');
   if (!track) return;

@@ -120,7 +120,8 @@ window.SITE_DATA_DEFAULT = {
       "status": "approved",
       "date": "2026-10-03T15:30:00.000Z"
     }
-  ],
+  ],,
+  "gallery": [],
   "faqs": [
     {
       "id": "faq-pedido",

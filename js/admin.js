@@ -200,6 +200,7 @@ function bindEvents() {
 
   $('#serviceAddBtn').addEventListener('click', () => openEditor('service'));
   $('#productAddBtn').addEventListener('click', () => openEditor('product'));
+  const gAdd = $('#galleryAddBtn'); if (gAdd) gAdd.addEventListener('click', () => openEditor('gallery'));
   $('#faqAddBtn').addEventListener('click', () => openEditor('faq'));
   $('#editorClose').addEventListener('click', closeEditor);
   $('#editorBackdrop').addEventListener('click', closeEditor);
@@ -223,6 +224,8 @@ function bindEvents() {
   $('#productForm').addEventListener('submit', saveProduct);
   $('#productCancel').addEventListener('click', closeEditor);
   $('#faqForm').addEventListener('submit', saveFaq);
+  const gForm = $('#galleryForm'); if (gForm) gForm.addEventListener('submit', saveGallery);
+  const gCancel = $('#galleryCancel'); if (gCancel) gCancel.addEventListener('click', closeEditor);
   $('#faqCancel').addEventListener('click', closeEditor);
 
   $('#passwordForm').addEventListener('submit', changePassword);
@@ -235,6 +238,7 @@ function bindEvents() {
     if (input) handleProductSeasonLabel(event);
   });
   $('#faqList').addEventListener('click', handleFaqAction);
+  const gList = $('#galleryList'); if (gList) gList.addEventListener('click', handleGalleryAction);
   $('#reviewList').addEventListener('click', handleReviewAction);
   $('#reviewFilters').addEventListener('click', event => {
     const button = event.target.closest('[data-filter]');
@@ -249,16 +253,19 @@ function bindEvents() {
 function openEditor(kind, item = null) {
   const isProduct = kind === 'product';
   const isFaq = kind === 'faq';
-  const isService = !isProduct && !isFaq;
+  const isGallery = kind === 'gallery';
+  const isService = !isProduct && !isFaq && !isGallery;
   const drawer = $('#editorDrawer');
   const backdrop = $('#editorBackdrop');
 
   $('#productForm').hidden = !isProduct;
   $('#serviceForm').hidden = !isService;
   $('#faqForm').hidden = !isFaq;
-  $('#editorKicker').textContent = isProduct ? 'Productos' : isFaq ? 'Preguntas frecuentes' : 'Servicios';
-  $('#editorTitle').textContent = (item ? 'Editar ' : (isFaq ? 'Nueva ' : 'Nuevo ')) +
-    (isProduct ? 'producto' : isFaq ? 'pregunta frecuente' : 'servicio');
+  const gForm = $('#galleryForm'); if (gForm) gForm.hidden = !isGallery;
+  $('#editorKicker').textContent = isProduct ? 'Productos' : isFaq ? 'Preguntas frecuentes' : isGallery ? 'Galer?a' : 'Servicios';
+  const noun = isProduct ? 'producto' : isFaq ? 'pregunta frecuente' : isGallery ? 'foto' : 'servicio';
+  const prefix = item ? 'Editar ' : (isFaq || isGallery ? 'Nueva ' : 'Nuevo ');
+  $('#editorTitle').textContent = prefix + noun;
 
   if (isProduct) {
     if (item) fillProductForm(item);
@@ -266,26 +273,23 @@ function openEditor(kind, item = null) {
   } else if (isFaq) {
     if (item) fillFaqForm(item);
     else resetFaqForm();
-  } else if (item) {
-    fillServiceForm(item);
+  } else if (isGallery) {
+    if (item) fillGalleryForm(item);
+    else resetGalleryForm();
   } else {
-    resetServiceForm();
+    if (item) fillServiceForm(item);
+    else resetServiceForm();
   }
 
-  editorReturnFocus = document.activeElement;
-  drawer.classList.add('is-open');
   backdrop.classList.add('is-open');
-  drawer.removeAttribute('inert');
+  drawer.classList.add('is-open');
   drawer.setAttribute('aria-hidden', 'false');
-  $('#adminShell').setAttribute('inert', '');
-  document.body.classList.add('drawer-open');
-
-  setTimeout(() => {
-    const field = isProduct ? $('#productName') : (isFaq ? $('#faqQuestion') : $('#serviceTitle'));
-    if (field && drawer.classList.contains('is-open')) field.focus();
-  }, 320);
+  drawer.inert = false;
+  requestAnimationFrame(() => {
+    const first = drawer.querySelector('input:not([type="hidden"]):not([hidden]), select:not([hidden]), textarea:not([hidden])');
+    if (first) first.focus({ preventScroll: true });
+  });
 }
-
 function closeEditor() {
   const drawer = $('#editorDrawer');
   if (!drawer.classList.contains('is-open')) return;
@@ -294,6 +298,7 @@ function closeEditor() {
   $('#editorBackdrop').classList.remove('is-open');
   drawer.setAttribute('aria-hidden', 'true');
   drawer.setAttribute('inert', '');
+  const gf = $('#galleryForm'); if (gf) gf.hidden = true;
   $('#adminShell').removeAttribute('inert');
   document.body.classList.remove('drawer-open');
 
@@ -448,6 +453,7 @@ async function loadAdmin() {
       const data = await Cloud.loadAdminData();
       if (!Array.isArray(data.faqs)) data.faqs = [];
       if (!Array.isArray(data.seasonalProducts)) data.seasonalProducts = [];
+      if (!Array.isArray(data.gallery)) data.gallery = [];
       mergeSeasonalFlags(data);
       Admin.data = data;
       Admin.baseline = JSON.parse(JSON.stringify(data));
@@ -466,6 +472,7 @@ async function loadAdmin() {
   try {
     const data = await api('/api/admin');
     if (!Array.isArray(data.faqs)) data.faqs = [];
+    if (!Array.isArray(data.gallery)) data.gallery = [];
     mergeSeasonalFlags(data);
     Admin.data = data;
     Admin.baseline = JSON.parse(JSON.stringify(data));
@@ -497,6 +504,7 @@ function renderAll() {
   renderBusiness();
   renderServices();
   renderProducts();
+  renderGallery();
   renderFaqs();
   renderReviews();
 }
@@ -520,7 +528,8 @@ async function saveState() {
     products: Admin.data.products,
     seasonalProducts,
     reviews: Admin.data.reviews,
-    faqs: Admin.data.faqs
+    faqs: Admin.data.faqs,
+    gallery: Admin.data.gallery || []
   };
   if (Cloud.enabled) await Cloud.saveState(payload, Admin.baseline);
   else await api('/api/save', { method: 'POST', body: JSON.stringify(payload) });
@@ -1095,6 +1104,129 @@ async function handleProductSeasonLabel(event) {
     product.seasonalLabel = previous;
     input.value = previous;
     toast(err.message, 'error');
+  }
+}
+
+/* -------------------------------- Galer?a -------------------------------- */
+
+function renderGallery() {
+  const list = $('#galleryList');
+  if (!list) return;
+  list.innerHTML = '';
+  if (!(Admin.data.gallery || []).length) {
+    list.innerHTML = '<div class="empty-state">Todav?a no hay fotos en la galer?a. Agrega la primera con el bot?n ?Agregar foto?.</div>';
+    return;
+  }
+  Admin.data.gallery.forEach(item => {
+    const card = document.createElement('article');
+    card.className = 'product-admin-card';
+    const image = document.createElement('img');
+    const source = String(item.image || '');
+    image.src = source ? (/^https?:\/\//i.test(source) ? source : '../' + source.replace(/^\.\.\//, '')) : '../img/hero-poster.webp';
+    image.alt = item.title || 'Trabajo realizado';
+    image.loading = 'lazy';
+    image.onerror = () => { image.onerror = null; image.src = '../img/hero-poster.webp'; };
+
+    const body = document.createElement('div');
+    body.className = 'pac-body';
+    const title = document.createElement('h3');
+    title.textContent = item.title || 'Trabajo realizado';
+    const description = document.createElement('p');
+    description.textContent = item.description || 'Sin descripci?n';
+    const actions = document.createElement('div');
+    actions.className = 'row-actions';
+    actions.append(
+      makeButton('Editar', 'ghost', 'edit', item.id),
+      makeButton('Eliminar', 'danger', 'delete', item.id)
+    );
+    body.append(title, description, actions);
+    card.append(image, body);
+    list.appendChild(card);
+  });
+}
+
+function handleGalleryAction(event) {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const id = button.dataset.id;
+  const item = (Admin.data.gallery || []).find(x => x.id === id);
+  if (!item) return;
+
+  if (button.dataset.action === 'edit') {
+    openEditor('gallery', item);
+  } else if (button.dataset.action === 'delete' && confirm('?Eliminar esta foto de la galer?a?')) {
+    Admin.data.gallery = (Admin.data.gallery || []).filter(x => x.id !== id);
+    saveState()
+      .then(() => deleteImage(item.image))
+      .catch(err => toast(err.message, 'error'));
+  }
+}
+
+function resetGalleryForm() {
+  $('#galleryForm').reset();
+  $('#galleryId').value = '';
+  $('#galleryFile').value = '';
+  $('#gallerySubmit').textContent = 'Guardar foto';
+}
+
+function fillGalleryForm(item) {
+  $('#galleryId').value = item.id;
+  $('#galleryTitle').value = item.title || '';
+  $('#galleryDescription').value = item.description || '';
+  $('#galleryImage').value = item.image || '';
+  $('#galleryFile').value = '';
+  $('#gallerySubmit').textContent = 'Guardar cambios';
+}
+
+async function saveGallery(event) {
+  event.preventDefault();
+  const submit = $('#gallerySubmit');
+  submit.disabled = true;
+  submit.textContent = 'Guardando...';
+  try {
+    const id = $('#galleryId').value;
+    let image = $('#galleryImage').value.trim();
+    const file = $('#galleryFile').files[0];
+    if (file) {
+      image = await uploadImage(file);
+      $('#galleryImage').value = image;
+      $('#galleryFile').value = '';
+    }
+    if (!image) { toast('Sube o pega la imagen del trabajo.', 'error'); return; }
+
+    const item = {
+      id: id || 'gal_' + Date.now(),
+      title: $('#galleryTitle').value.trim(),
+      description: $('#galleryDescription').value.trim(),
+      image
+    };
+
+    const gallery = Admin.data.gallery || [];
+    const previous = id ? gallery.find(x => x.id === id) : null;
+    const previousImage = previous ? String(previous.image || '') : '';
+    if (id) {
+      const index = gallery.findIndex(x => x.id === id);
+      if (index >= 0) gallery[index] = item;
+    } else {
+      gallery.push(item);
+    }
+    Admin.data.gallery = gallery;
+    await saveState();
+
+    if (previousImage && previousImage !== item.image) {
+      try { await deleteImage(previousImage); }
+      catch (cleanupErr) { toast('Foto guardada, pero no se pudo borrar la imagen anterior: ' + cleanupErr.message, 'error'); }
+    }
+
+    $('#galleryId').value = item.id;
+    $('#galleryImage').value = item.image;
+    $('#gallerySubmit').textContent = 'Guardar cambios';
+    $('#editorTitle').textContent = 'Editar foto';
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    submit.disabled = false;
+    if (submit.textContent === 'Guardando...') submit.textContent = 'Guardar foto';
   }
 }
 

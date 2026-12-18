@@ -177,8 +177,26 @@ const Cloud = (() => {
       });
   }
   function fallbackSeasonalProducts() {
-    return normalizeSeasonalProducts((window.SITE_DATA_DEFAULT || {}).seasonalProducts) || [];
+    return normalizeSeasonalProducts((window.SITE_DATA_DEFAULT || {}).seasonalProducts);
   }
+
+  function normalizeGallery(value) {
+    const raw = (value && Array.isArray(value.items)) ? value.items : (Array.isArray(value) ? value : []);
+    return raw
+      .filter(item => item && (item.image || item.title || item.description))
+      .map((item, index) => ({
+        id: String(item.id || ('gal_' + Date.now() + '_' + index)),
+        title: String(item.title || ''),
+        description: String(item.description || ''),
+        image: String(item.image || '')
+      }));
+  }
+
+  function fallbackGallery() {
+    const d = window.SITE_DATA_DEFAULT || {};
+    return Array.isArray(d.gallery) ? normalizeGallery(d.gallery) : [];
+  }
+
   async function ping() {
     if (!enabled) return false;
     try {
@@ -190,10 +208,11 @@ const Cloud = (() => {
   }
   /* --------------------------- Web p├║blica --------------------------- */
   async function publicData() {
-    const [settingsRows, faqRows, seasonalRows, services, products, reviews] = await Promise.all([
+    const [settingsRows, faqRows, seasonalRows, galleryRows, services, products, reviews] = await Promise.all([
       request('/rest/v1/site_settings?select=value&id=' + eq('main'), { token: null }),
       request('/rest/v1/site_settings?select=value&id=' + eq('faqs'), { token: null }),
       request('/rest/v1/site_settings?select=value&id=' + eq('seasonal_products'), { token: null }),
+      request('/rest/v1/site_settings?select=value&id=' + eq('gallery'), { token: null }),
       request('/rest/v1/services?select=id,title,description,icon,image,position&order=position.asc,id.asc', { token: null }),
       request('/rest/v1/products?select=id,name,description,image,badge,position&order=position.asc,id.asc', { token: null }),
       request('/rest/v1/reviews?select=id,name,text,rating,status,date&status=' + eq('approved') + '&order=date.desc', { token: null })
@@ -207,7 +226,8 @@ const Cloud = (() => {
       products: mergeSeasonalIntoProducts(stripPosition(products), seasonalProducts),
       reviews: reviews || [],
       faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs(),
-      seasonalProducts
+      seasonalProducts,
+      gallery: normalizeGallery(galleryRows[0] && galleryRows[0].value) || fallbackGallery()
     };
   }
 
@@ -228,10 +248,11 @@ const Cloud = (() => {
   }
   /* ----------------------------- Panel ------------------------------- */
   async function loadAdminData() {
-    const [settingsRows, faqRows, seasonalRows, services, products, reviews] = await Promise.all([
+    const [settingsRows, faqRows, seasonalRows, galleryRows, services, products, reviews] = await Promise.all([
       adminRequest('/rest/v1/site_settings?select=value&id=' + eq('main')),
       adminRequest('/rest/v1/site_settings?select=value&id=' + eq('faqs')),
       adminRequest('/rest/v1/site_settings?select=value&id=' + eq('seasonal_products')),
+      adminRequest('/rest/v1/site_settings?select=value&id=' + eq('gallery')),
       adminRequest('/rest/v1/services?select=id,title,description,icon,image,position&order=position.asc,id.asc'),
       adminRequest('/rest/v1/products?select=id,name,description,image,badge,position&order=position.asc,id.asc'),
       adminRequest('/rest/v1/reviews?select=id,name,text,rating,status,date&order=date.desc')
@@ -246,6 +267,7 @@ const Cloud = (() => {
       reviews: reviews || [],
       faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs(),
       seasonalProducts,
+      gallery: normalizeGallery(galleryRows[0] && galleryRows[0].value) || fallbackGallery(),
       admin: { username: email ? email.split('@')[0] : 'Administrador', email }
     };
   }
@@ -279,6 +301,11 @@ const Cloud = (() => {
     await adminRequest('/rest/v1/site_settings', {
       method: 'POST',
       body: { id: 'seasonal_products', value: { items: payload.seasonalProducts || [] } },
+      prefer: 'resolution=merge-duplicates,return=minimal'
+    });
+    await adminRequest('/rest/v1/site_settings', {
+      method: 'POST',
+      body: { id: 'gallery', value: { items: payload.gallery || [] } },
       prefer: 'resolution=merge-duplicates,return=minimal'
     });
     await syncTable('services', payload.services, baseline && baseline.services,

@@ -45,24 +45,25 @@ function defaultData() {
       slogan: 'Tu idea, impresa con excelencia.',
       whatsapp: '984508211',
       email: '',
-      address: 'Tres Cruces de Oro 486 – Centro Comercial La Frontera, Int. 104',
-      hours: 'Lunes a viernes, 9:00 – 19:00 · Sábados, 9:00 – 13:00',
-      facebook: '', instagram: '', tiktok: ''
+      address: 'Tres Cruces de Oro 486 - Centro Comercial La Frontera, Int. 104',
+      hours: 'Lunes a viernes, 9:00 a.m. - 7:00 p.m. / S?bados, 9:00 a.m. - 1:00 p.m.',
+      facebook: '', instagram: '', tiktok: '', heroPhoto1: '', heroPhoto2: '', heroPhoto3: ''
     },
-    services: [], products: [], reviews: [], faqs: [],
+    services: [], products: [], reviews: [], faqs: [], seasonalProducts: [], gallery: [],
     admin: { ...SEED_ADMIN }
   };
 }
 
 function publicData(data) {
-  // Nunca exponemos hash, salt ni credenciales al sitio público.
+  // Nunca exponemos hash, salt ni credenciales al sitio p?blico.
   return {
     settings: { ...data.settings },
     services: data.services.map(s => ({ ...s })),
     products: data.products.map(p => ({ ...p })),
     reviews: data.reviews.filter(r => r.status === 'approved').map(r => ({ ...r })),
     faqs: (data.faqs || []).map(f => ({ ...f })),
-    seasonalProducts: (data.seasonalProducts || []).map(p => ({ ...p }))
+    seasonalProducts: (data.seasonalProducts || []).map(p => ({ ...p })),
+    gallery: (data.gallery || []).map(g => ({ ...g }))
   };
 }
 
@@ -87,6 +88,8 @@ function loadData() {
     if (!data.settings || !Array.isArray(data.services) || !Array.isArray(data.products) ||
         !Array.isArray(data.reviews) || !data.admin) throw new Error('estructura inválida');
     if (!Array.isArray(data.faqs)) data.faqs = [];
+    if (!Array.isArray(data.seasonalProducts)) data.seasonalProducts = [];
+    if (!Array.isArray(data.gallery)) data.gallery = [];
     return data;
   } catch (err) {
     console.error('[AVISO] data.json no válido; se crean datos iniciales:', err.message);
@@ -233,7 +236,14 @@ function normalizeState(body, previous) {
     badge: p.seasonalLabel || 'Temporada'
   }));
 
-  return { settings, services, products, reviews, faqs, seasonalProducts, admin: previous.admin };
+  const gallery = Array.isArray(body.gallery) ? body.gallery.slice(0, 300).map((g, index) => ({
+    id: str(g.id || ('gal_' + (index + 1)), 80),
+    title: str(g.title, 120),
+    description: str(g.description, 500),
+    image: str(g.image, 600)
+  })).filter(g => g.image || g.title || g.description) : (previous.gallery || []);
+
+  return { settings, services, products, reviews, faqs, seasonalProducts, gallery, admin: previous.admin };
 }
 
 /* --------------------------------- API --------------------------------- */

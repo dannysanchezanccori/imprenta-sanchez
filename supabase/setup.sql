@@ -16,6 +16,13 @@ create table if not exists public.site_settings (
   value jsonb not null default '{}'::jsonb
 );
 
+-- Nota:
+-- - La fila id='main' guarda los ajustes del negocio (settings).
+-- - La fila id='faqs' guarda {"items":[...]} (preguntas frecuentes).
+-- - La fila id='seasonal_products' guarda {"items":[...]} (productos de temporada).
+-- - La fila id='gallery' guarda {"items":[...]} (galer?a de trabajos).
+-- Estas filas usan las mismas pol?ticas RLS de site_settings.
+
 create table if not exists public.services (
   id          text primary key,
   title       text not null,

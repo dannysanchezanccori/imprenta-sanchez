@@ -80,7 +80,7 @@ code { background: rgba(0,61,142,.08); color: var(--blue-deep); padding: 2px 6px
 .side-link:hover { background: var(--side-hover); color: var(--sidebar-ink); transform: scale(1.03); transform-origin: left center; }
 .side-link.active { background: var(--blue); color: var(--side-link-active); box-shadow: 0 8px 20px rgba(0,61,142,.35); }
 .side-link.active span { color: var(--yellow); }
-/* El contador se ve siempre; se resalta cuando hay rese?as por aprobar. */
+/* El contador se ve siempre; se resalta cuando hay reseñas por aprobar. */
 .side-link .side-badge { width: auto; min-width: 21px; height: 21px; margin-left: auto; padding: 0 6px; border-radius: 999px; background: rgba(102,112,133,.18); color: var(--side-link); font-size: .68rem; font-weight: 800; line-height: 21px; text-align: center; transition: background .25s, color .25s; }
 .side-link .side-badge.has-pending { background: var(--yellow); color: #1a2233; }
 .side-link.active .side-badge { background: rgba(255,255,255,.24); color: #fff; }

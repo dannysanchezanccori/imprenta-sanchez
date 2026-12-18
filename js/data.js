@@ -141,7 +141,7 @@ window.SITE_DATA_DEFAULT = {
     {
       "id": "faq-recojo",
       "question": "¿Puedo recoger mi pedido en el local?",
-      "answer": "S?. Coordinamos el recojo en nuestro local. Si necesitas env?o o delivery, escr?benos por WhatsApp con tu ubicaci?n y revisamos la mejor opci?n."
+      "answer": "S?. Coordinamos el recojo en nuestro local. Si necesitas envío o delivery, escríbenos por WhatsApp con tu ubicación y revisamos la mejor opción."
     },
     {
       "id": "faq-cotizacion",

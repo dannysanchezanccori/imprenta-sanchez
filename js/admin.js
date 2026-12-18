@@ -45,7 +45,7 @@ const PAGE_TEXT = {
   servicios: ['Servicios', 'Gestiona lo que ofrece tu imprenta'],
   productos: ['Productos', 'Administra el catálogo público'],
   faqs: ['Preguntas frecuentes', 'Edita las dudas que se muestran en la web'],
-  resenas: ['Rese?as', 'Aprueba o rechaza los comentarios recibidos'],
+  resenas: ['Reseñas', 'Aprueba o rechaza los comentarios recibidos'],
   seguridad: ['Seguridad', 'Protege el acceso a tu panel']
 };
 
@@ -262,7 +262,7 @@ function openEditor(kind, item = null) {
   $('#serviceForm').hidden = !isService;
   $('#faqForm').hidden = !isFaq;
   const gForm = $('#galleryForm'); if (gForm) gForm.hidden = !isGallery;
-  $('#editorKicker').textContent = isProduct ? 'Productos' : isFaq ? 'Preguntas frecuentes' : isGallery ? 'Galer?a' : 'Servicios';
+  $('#editorKicker').textContent = isProduct ? 'Productos' : isFaq ? 'Preguntas frecuentes' : isGallery ? 'Galería' : 'Servicios';
   const noun = isProduct ? 'producto' : isFaq ? 'pregunta frecuente' : isGallery ? 'foto' : 'servicio';
   const prefix = item ? 'Editar ' : (isFaq || isGallery ? 'Nueva ' : 'Nuevo ');
   $('#editorTitle').textContent = prefix + noun;
@@ -1077,7 +1077,7 @@ async function handleProductAction(event) {
 
   if (button.dataset.action === 'edit') {
     openEditor('product', product);
-  } else if (button.dataset.action === 'delete' && confirm('?Eliminar el producto "' + product.name + '"')) {
+  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el producto "' + product.name + '"')) {
     Admin.data.products = Admin.data.products.filter(item => item.id !== id);
     saveState()
       .then(() => deleteImage(product.image))
@@ -1107,14 +1107,14 @@ async function handleProductSeasonLabel(event) {
   }
 }
 
-/* -------------------------------- Galer?a -------------------------------- */
+/* -------------------------------- Galería -------------------------------- */
 
 function renderGallery() {
   const list = $('#galleryList');
   if (!list) return;
   list.innerHTML = '';
   if (!(Admin.data.gallery || []).length) {
-    list.innerHTML = '<div class="empty-state">Todav?a no hay fotos en la galer?a. Agrega la primera con el bot?n ?Agregar foto?.</div>';
+    list.innerHTML = '<div class="empty-state">Todavía no hay fotos en la galería. Agrega la primera con el botón «Agregar foto».</div>';
     return;
   }
   Admin.data.gallery.forEach(item => {
@@ -1132,7 +1132,7 @@ function renderGallery() {
     const title = document.createElement('h3');
     title.textContent = item.title || 'Trabajo realizado';
     const description = document.createElement('p');
-    description.textContent = item.description || 'Sin descripci?n';
+    description.textContent = item.description || 'Sin descripción';
     const actions = document.createElement('div');
     actions.className = 'row-actions';
     actions.append(
@@ -1154,7 +1154,7 @@ function handleGalleryAction(event) {
 
   if (button.dataset.action === 'edit') {
     openEditor('gallery', item);
-  } else if (button.dataset.action === 'delete' && confirm('?Eliminar esta foto de la galer?a?')) {
+  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar esta foto de la galería?')) {
     Admin.data.gallery = (Admin.data.gallery || []).filter(x => x.id !== id);
     saveState()
       .then(() => deleteImage(item.image))

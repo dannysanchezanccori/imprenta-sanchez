@@ -110,7 +110,7 @@ function initVideo() {
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const smallScreen = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
   const saveData = !!(navigator.connection && navigator.connection.saveData);
-  // Optimizaci?n: en m?vil/ahorro de datos no cargamos el video (evita lag). En desktop s? se reproduce.
+  // Optimización: en móvil/ahorro de datos no cargamos el video (evita lag). En desktop s? se reproduce.
   if (smallScreen || saveData) {
     try { video.pause(); } catch (_) {}
     video.removeAttribute('autoplay');
@@ -133,7 +133,7 @@ function initVideo() {
   const play = () => {
     const playing = video.play();
     if (playing && typeof playing.catch === 'function') playing.catch(() => {
-      // Si el navegador bloquea la reproducci?n autom?tica, se conserva el p?ster.
+      // Si el navegador bloquea la reproducción automática, se conserva el póster.
     });
   };
   if (video.readyState >= 2) play();
@@ -335,7 +335,7 @@ function renderServices() {
 }
 
 
-/* -------------------------------- Galer?a -------------------------------- */
+/* -------------------------------- Galería -------------------------------- */
 
 function renderGallery() {
   const grid = $('#galleryGrid');

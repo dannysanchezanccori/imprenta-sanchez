@@ -730,7 +730,7 @@ html[data-theme="dark"] .site-footer { background: #070e1b; }
 
 
 
-/* -------------------------------- Galer?a -------------------------------- */
+/* -------------------------------- Galería -------------------------------- */
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -757,7 +757,7 @@ html[data-theme="dark"] .gallery-empty { background: #132033; border-color: #2a3
 @media (max-width: 700px) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } }
 @media (max-width: 440px) { .gallery-grid { grid-template-columns: 1fr; } }
 
-/* Nosotros + ubicaci?n (secci?n unificada) */
+/* Nosotros + ubicación (sección unificada) */
 .about-location-block { margin-top: 38px; padding-top: 28px; border-top: 1px solid var(--line); }
 .about-location-head { margin-bottom: 16px; }
 .about-location-title { font-size: 1.2rem; color: var(--ink); margin: 6px 0 0; }
@@ -768,7 +768,7 @@ html[data-theme="dark"] .gallery-empty { background: #132033; border-color: #2a3
 @media (max-width: 980px) { .about-location-layout { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .about-contact-cards { grid-template-columns: 1fr; } }
 
-/* ---------------------- Detalles de imprenta (decoraci?n) ---------------- */
+/* ---------------------- Detalles de imprenta (decoración) ---------------- */
 .print-decor { position: absolute; pointer-events: none; color: var(--blue); opacity: .13; z-index: 0; }
 .print-decor.decor-red { color: var(--accent); }
 .print-decor.decor-yellow { color: var(--yellow-deep); }
@@ -901,3 +901,29 @@ img:hover { transform: scale(1.04); }
 .check-toggle-text-inline { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
 .check-toggle-text-inline strong { margin-bottom:0; font-size:1.02rem; }
 .check-toggle-text-inline small { font-size:.92rem; color:#526275; }
+
+/* Nosotros - valores (Precisi?n/Rapidez/Cercan?a/Calidad) */
+.about-visual { width: 100%; align-self: start; }
+.values-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.value-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 16px 14px; box-shadow: var(--shadow-sm); text-align: center; }
+.value-icon { width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 14px; display: grid; place-items: center; }
+.value-icon svg { width: 23px; height: 23px; display: block; }
+.value-card h3 { font-size: .95rem; margin-bottom: 4px; color: var(--ink); }
+.value-card p { font-size: .76rem; line-height: 1.5; color: var(--muted); margin: 0; }
+.vi-blue { background: #e8f2fb; color: #0067B1; }
+.vi-yellow { background: #fff7df; color: #d89a00; }
+.vi-green { background: #eaf7ef; color: #2a9a55; }
+.vi-red { background: #fdeceb; color: #E1251B; }
+html[data-theme="dark"] .value-card { background: #132033; border-color: #2a3a52; }
+html[data-theme="dark"] .vi-blue { background: rgba(77,166,224,.14); color: #7fc0ea; }
+html[data-theme="dark"] .vi-yellow { background: rgba(247,187,1,.14); color: #f7cb4a; }
+html[data-theme="dark"] .vi-green { background: rgba(76,175,120,.14); color: #7dd6a1; }
+html[data-theme="dark"] .vi-red { background: rgba(225,37,27,.14); color: #ff8b84; }
+@media (max-width: 700px) {
+  .values-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .value-card { padding: 12px 6px; border-radius: 14px; }
+  .value-icon { width: 40px; height: 40px; border-radius: 12px; margin-bottom: 8px; }
+  .value-icon svg { width: 20px; height: 20px; }
+  .value-card h3 { font-size: .72rem; margin-bottom: 4px; }
+  .value-card p { font-size: .62rem; line-height: 1.35; }
+}

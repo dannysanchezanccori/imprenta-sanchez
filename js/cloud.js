@@ -279,35 +279,33 @@ const Cloud = (() => {
         await adminRequest('/rest/v1/' + table + '?id=' + eq(old.id), { method: 'DELETE' });
       }
     }
-    if (!(rows || []).length) return;
-    const prepared = rows.map((row, index) => decorate ? decorate(row, index) : row);
+    // Solo se envían las filas nuevas o modificadas, para no pisar cambios
+    // hechos desde otra pestaña o dispositivo.
+    const prepare = (row, index) => decorate ? decorate(row, index) : row;
+    const before = new Map(previous.map((row, index) => [String(row.id), JSON.stringify(prepare(row, index))]));
+    const prepared = (rows || []).map(prepare)
+      .filter(row => before.get(String(row.id)) !== JSON.stringify(row));
+    if (!prepared.length) return;
     await adminRequest('/rest/v1/' + table, {
       method: 'POST',
       body: prepared,
       prefer: 'resolution=merge-duplicates,return=minimal'
     });
   }
+  async function saveSetting(id, value, previous) {
+    if (JSON.stringify(value) === JSON.stringify(previous)) return;
+    await adminRequest('/rest/v1/site_settings', {
+      method: 'POST',
+      body: { id, value },
+      prefer: 'resolution=merge-duplicates,return=minimal'
+    });
+  }
   async function saveState(payload, baseline) {
-    await adminRequest('/rest/v1/site_settings', {
-      method: 'POST',
-      body: { id: 'main', value: payload.settings || {} },
-      prefer: 'resolution=merge-duplicates,return=minimal'
-    });
-    await adminRequest('/rest/v1/site_settings', {
-      method: 'POST',
-      body: { id: 'faqs', value: { items: payload.faqs || [] } },
-      prefer: 'resolution=merge-duplicates,return=minimal'
-    });
-    await adminRequest('/rest/v1/site_settings', {
-      method: 'POST',
-      body: { id: 'seasonal_products', value: { items: payload.seasonalProducts || [] } },
-      prefer: 'resolution=merge-duplicates,return=minimal'
-    });
-    await adminRequest('/rest/v1/site_settings', {
-      method: 'POST',
-      body: { id: 'gallery', value: { items: payload.gallery || [] } },
-      prefer: 'resolution=merge-duplicates,return=minimal'
-    });
+    const old = baseline || {};
+    await saveSetting('main', payload.settings || {}, old.settings);
+    await saveSetting('faqs', { items: payload.faqs || [] }, { items: old.faqs });
+    await saveSetting('seasonal_products', { items: payload.seasonalProducts || [] }, { items: old.seasonalProducts });
+    await saveSetting('gallery', { items: payload.gallery || [] }, { items: old.gallery });
     await syncTable('services', payload.services, baseline && baseline.services,
       (row, index) => ({ ...row, position: index }));
     await syncTable('products', (payload.products || []).map(p => ({
@@ -317,6 +315,18 @@ const Cloud = (() => {
       })),
       (row, index) => ({ id: row.id, name: row.name, description: row.description, image: row.image, badge: row.badge, position: index }));
     await syncTable('reviews', payload.reviews, baseline && baseline.reviews);
+  }
+  async function loadReviews() {
+    return await adminRequest('/rest/v1/reviews?select=id,name,text,rating,status,date&order=date.desc') || [];
+  }
+  /* Indica si la cuenta está en la tabla admins (supabase/seguridad.sql). */
+  async function isAdmin() {
+    try {
+      return await adminRequest('/rest/v1/rpc/is_admin', { method: 'POST', body: {} }) === true;
+    } catch (err) {
+      if (err.status === 404) return true; // seguridad.sql todavía no se ejecutó
+      throw err;
+    }
   }
   async function uploadImage(file) {
     const token = await validAdminToken();
@@ -397,6 +407,8 @@ const Cloud = (() => {
     publicData,
     insertReview,
     loadAdminData,
+    loadReviews,
+    isAdmin,
     saveState,
     uploadImage,
     deleteImage,

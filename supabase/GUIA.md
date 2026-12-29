@@ -87,7 +87,7 @@ Para volver al modo local, cambia `enabled` a `false`.
 - `site_settings`: datos del negocio y preguntas frecuentes (fila `faqs`).
 - `services` y `products`: catálogo.
 - `reviews`: reseñas con estado `pending`, `approved` o `rejected`.
-- Políticas RLS: el público solo lee reseñas aprobadas y solo puede enviar pendientes; el panel autenticado puede editar todo.
+- Políticas RLS: el público solo lee reseñas aprobadas y solo puede enviar pendientes; la edición se habilita en el Paso 5 con `seguridad.sql`.
 - El bucket público `imagenes` para las fotos que subas desde el panel.
 
 `seed.sql` carga los 6 servicios, 6 productos, 2 reseñas aprobadas y las preguntas frecuentes iniciales que ya tiene tu sitio. No sobrescribe datos si ya existen.
@@ -103,6 +103,9 @@ Para volver al modo local, cambia `enabled` a `false`.
 5. Marca el usuario como confirmado si el sistema te lo pide.
 
 Ese correo y esa contraseña son los que usarás en `https://TU_USUARIO.github.io/TU_REPO/admin/`.
+
+6. En **Authentication**, desactiva **Allow new users to sign up**.
+7. En **SQL Editor** crea una **New query**, pega `supabase/seguridad.sql`, cambia `TU_CORREO_DEL_PANEL` por ese correo y haz clic en **Run**. Sin este paso el panel no puede guardar.
 
 > Si al entrar aparece **“Email not confirmed”**, abre **Authentication → Providers → Email**, desmarca **Confirm email** y guarda, o confirma al usuario desde la lista de usuarios.
 
@@ -215,6 +218,7 @@ Si no ves los cambios de inmediato, espera unos segundos y recarga con `Ctrl+F5`
 
 ## Seguridad
 
-- La clave **anon** es pública y está protegida por las políticas RLS de `setup.sql`.
+- La clave **anon** es pública y está protegida por las políticas RLS de `setup.sql` y `seguridad.sql`.
+- Solo pueden editar las cuentas anotadas en la tabla `admins`.
 - Las API privadas del servidor local (`/api/admin`, `/api/save`, `/api/password`) **no** se exponen en este modo.
 - No subas a GitHub ningún archivo con la clave `service_role` ni contraseñas de Supabase.

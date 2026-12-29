@@ -14,25 +14,12 @@ const Admin = {
   data: null,
   baseline: null,
   filter: 'pending',
+  saving: false,
   online: false
 };
 
 const ADMIN_THEME_KEY = 'is_admin_theme';
-const ADMIN_LOGO = { light: '../img/logo_paraclaro.png', dark: '../img/logo_paraoscuro.png' };
-
-// Mismos iconos que usa la web pública para las tarjetas de servicios.
-const ADMIN_ICONS = {
-  digital: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
-  offset: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h7M7 16h4"/></svg>',
-  tarjeta: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h5M7 10h8"/></svg>',
-  volante: '<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M16 3v4h3M8 12h8M8 16h6"/></svg>',
-  banner: '<svg viewBox="0 0 24 24"><path d="M3 7h18v9H3zM7 16v4M17 16v4"/><path d="M3 11c3-2 5 2 8 0s5 2 10 0"/></svg>',
-  sello: '<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M12 8V3M9 3h6M9 14l2 2 4-4"/></svg>',
-  etiqueta: '<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>',
-  afiche: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="3"/><path d="M7 17h10M7 19h6"/></svg>',
-  laminado: '<svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
-  default: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8"/></svg>'
-};
+const ADMIN_LOGO = { light: '../img/emblema_paraclaro.png', dark: '../img/emblema_paraoscuro.png' };
 
 let editorReturnFocus = null;
 
@@ -40,10 +27,11 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
 const PAGE_TEXT = {
-  resumen: ['Resumen', 'Una vista rpida de tu imprenta'],
-  negocio: ['Datos del negocio', 'La informacin se refleja en toda la web'],
+  resumen: ['Resumen', 'Una vista rápida de tu imprenta'],
+  negocio: ['Datos del negocio', 'La información se refleja en toda la web'],
   servicios: ['Servicios', 'Gestiona lo que ofrece tu imprenta'],
   productos: ['Productos', 'Administra el catálogo público'],
+  galeria: ['Galería', 'Publica fotos de tus trabajos realizados'],
   faqs: ['Preguntas frecuentes', 'Edita las dudas que se muestran en la web'],
   resenas: ['Reseñas', 'Aprueba o rechaza los comentarios recibidos'],
   seguridad: ['Seguridad', 'Protege el acceso a tu panel']
@@ -149,6 +137,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   initLoginMode();
   bindEvents();
 
+  // El contador de reseñas se actualiza aunque el panel permanezca abierto.
+  setInterval(refreshPendingReviews, 15000);
+
   const online = await checkServer();
   Admin.online = online;
   $('#offlineBanner').hidden = online;
@@ -160,9 +151,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   const loaded = await loadAdmin();
   if (loaded) showDashboard();
   else showLogin();
-
-  // El contador de reseñas se actualiza aunque el panel permanezca abierto.
-  setInterval(refreshPendingReviews, 15000);
 });
 
 function bindEvents() {
@@ -205,6 +193,7 @@ function bindEvents() {
   $('#editorClose').addEventListener('click', closeEditor);
   $('#editorBackdrop').addEventListener('click', closeEditor);
   $('#serviceIcon').addEventListener('change', updateServiceIconPreview);
+  $('#serviceTitle').addEventListener('input', updateServiceIconPreview);
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && $('#editorDrawer').classList.contains('is-open')) closeEditor();
   });
@@ -312,8 +301,7 @@ function closeEditor() {
 function updateServiceIconPreview() {
   const preview = $('#serviceIconPreview');
   if (!preview) return;
-  const key = $('#serviceIcon').value || 'default';
-  preview.innerHTML = ADMIN_ICONS[key] || ADMIN_ICONS.default;
+  preview.innerHTML = artFor($('#serviceTitle').value, $('#serviceIcon').value);
 }
 
 /* ------------------------------- Sesión ---------------------------------- */
@@ -332,6 +320,10 @@ async function login(event) {
       const email = $('#loginUser').value.trim();
       if (!email || !password) throw new Error('Escribe tu correo y contraseña.');
       const session = await Cloud.signIn(email, password);
+      if (!await Cloud.isAdmin()) {
+        logout();
+        throw new Error('Esta cuenta no tiene permiso para administrar la web.');
+      }
       Admin.token = session.access_token;
       Admin.email = (session.user && session.user.email) || email;
       sessionStorage.setItem('is_admin_token', Admin.token);
@@ -369,9 +361,9 @@ async function login(event) {
 const LOGIN_PHRASES = [
   name => 'Bienvenido, ' + name,
   name => '¡Hola de nuevo, ' + name + '!',
-  name => '¿Qué tenemos de nuevo, ' + name + '',
+  name => '¿Qué tenemos de nuevo, ' + name + '?',
   name => '¡Qué gusto verte, ' + name + '!',
-  name => '¿Qué vamos a crear hoy, ' + name + '',
+  name => '¿Qué vamos a crear hoy, ' + name + '?',
   name => 'Bienvenido de vuelta, ' + name
 ];
 
@@ -443,6 +435,7 @@ function showDashboard() {
   $('#offlineBanner').hidden = true;
   $('#adminUserBadge').hidden = false;
   $('#adminUserBadge').textContent = Admin.data.admin.username || 'Administrador';
+  $('#welcomeTitle').textContent = '¡Hola, ' + welcomeUserName() + '!';
   renderAll();
   selectTab('resumen');
 }
@@ -531,9 +524,14 @@ async function saveState() {
     faqs: Admin.data.faqs,
     gallery: Admin.data.gallery || []
   };
-  if (Cloud.enabled) await Cloud.saveState(payload, Admin.baseline);
-  else await api('/api/save', { method: 'POST', body: JSON.stringify(payload) });
-  await loadAdmin();
+  Admin.saving = true;
+  try {
+    if (Cloud.enabled) await Cloud.saveState(payload, Admin.baseline);
+    else await api('/api/save', { method: 'POST', body: JSON.stringify(payload) });
+    await loadAdmin();
+  } finally {
+    Admin.saving = false;
+  }
   renderAll();
   toast('Cambios guardados y publicados.', 'success');
 }
@@ -573,10 +571,14 @@ function renderPendingBadge() {
 
 // Trae solo las reseñas para que el contador se actualice sin recargar el panel.
 async function refreshPendingReviews() {
-  if (!Admin.token || $('#dashboardView').hidden) return;
+  if (!Admin.token || Admin.saving || $('#dashboardView').hidden) return;
   try {
-    const data = Cloud.enabled ? await Cloud.loadAdminData() : await api('/api/admin');
-    Admin.data.reviews = data.reviews || [];
+    const reviews = Cloud.enabled ? await Cloud.loadReviews() : (await api('/api/admin')).reviews || [];
+    if (Admin.saving || !Admin.data) return;
+    Admin.data.reviews = reviews;
+    // La base de comparación también se renueva: sin esto, una reseña recién
+    // llegada no se borraba de la nube al eliminarla.
+    Admin.baseline = { ...Admin.baseline, reviews: JSON.parse(JSON.stringify(reviews)) };
     renderSummary();
     renderPendingBadge();
     renderReviews();
@@ -672,7 +674,7 @@ function renderServices() {
   const list = $('#serviceList');
   list.innerHTML = '';
   if (!(Admin.data.services || []).length) {
-    list.innerHTML = '<div class="empty-state">Todavía no hay servicios. Agrega el primero con el botón «Agregar servicio».</div>';
+    list.innerHTML = '<div class="empty-state">' + art('prensa') + 'Todavía no hay servicios. Agrega el primero con el botón «Agregar servicio».</div>';
     return;
   }
   Admin.data.services.forEach(service => {
@@ -690,7 +692,7 @@ function renderServices() {
       icon.appendChild(thumb);
     } else {
       icon.className = 'row-icon';
-      icon.innerHTML = ADMIN_ICONS[service.icon] || ADMIN_ICONS.default;
+      icon.innerHTML = artFor(service.title, service.icon);
     }
 
     const main = document.createElement('div');
@@ -807,7 +809,7 @@ function handleServiceAction(event) {
 
   if (button.dataset.action === 'edit') {
     openEditor('service', service);
-  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el servicio "' + service.title + '"')) {
+  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el servicio "' + service.title + '"?')) {
     Admin.data.services = Admin.data.services.filter(item => item.id !== id);
     saveState()
       .then(() => deleteImage(service.image))
@@ -821,7 +823,7 @@ function renderProducts() {
   const list = $('#productList');
   list.innerHTML = '';
   if (!(Admin.data.products || []).length) {
-    list.innerHTML = '<div class="empty-state">Todavía no hay productos. Agrega el primero con el botón «Agregar producto».</div>';
+    list.innerHTML = '<div class="empty-state">' + art('tarjeta') + 'Todavía no hay productos. Agrega el primero con el botón «Agregar producto».</div>';
     return;
   }
   Admin.data.products.forEach(product => {
@@ -1077,7 +1079,7 @@ async function handleProductAction(event) {
 
   if (button.dataset.action === 'edit') {
     openEditor('product', product);
-  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el producto "' + product.name + '"')) {
+  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar el producto "' + product.name + '"?')) {
     Admin.data.products = Admin.data.products.filter(item => item.id !== id);
     saveState()
       .then(() => deleteImage(product.image))
@@ -1114,7 +1116,7 @@ function renderGallery() {
   if (!list) return;
   list.innerHTML = '';
   if (!(Admin.data.gallery || []).length) {
-    list.innerHTML = '<div class="empty-state">Todavía no hay fotos en la galería. Agrega la primera con el botón «Agregar foto».</div>';
+    list.innerHTML = '<div class="empty-state">' + art('galeria') + 'Todavía no hay fotos en la galería. Agrega la primera con el botón «Agregar foto».</div>';
     return;
   }
   Admin.data.gallery.forEach(item => {
@@ -1236,7 +1238,7 @@ function renderFaqs() {
   const list = $('#faqList');
   list.innerHTML = '';
   if (!(Admin.data.faqs || []).length) {
-    list.innerHTML = '<div class="empty-state">Todavía no hay preguntas frecuentes. Agrega la primera con el botón «Agregar pregunta».</div>';
+    list.innerHTML = '<div class="empty-state">' + art('pregunta') + 'Todavía no hay preguntas frecuentes. Agrega la primera con el botón «Agregar pregunta».</div>';
     return;
   }
 
@@ -1246,7 +1248,7 @@ function renderFaqs() {
 
     const icon = document.createElement('span');
     icon.className = 'row-icon';
-    icon.textContent = '';
+    icon.innerHTML = art('pregunta');
 
     const main = document.createElement('div');
     main.className = 'row-main';
@@ -1329,7 +1331,7 @@ function handleFaqAction(event) {
 
   if (button.dataset.action === 'edit') {
     openEditor('faq', faq);
-  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar la pregunta "' + faq.question + '"')) {
+  } else if (button.dataset.action === 'delete' && confirm('¿Eliminar la pregunta "' + faq.question + '"?')) {
     Admin.data.faqs = Admin.data.faqs.filter(item => item.id !== id);
     saveState().catch(err => toast(err.message, 'error'));
   }
@@ -1344,7 +1346,7 @@ function renderReviews() {
   let reviews = Admin.data.reviews || [];
   if (Admin.filter !== 'all') reviews = reviews.filter(review => review.status === Admin.filter);
   if (!reviews.length) {
-    list.innerHTML = '<div class="empty-state">No hay reseñas en esta categoría.</div>';
+    list.innerHTML = '<div class="empty-state">' + art('estrella') + 'No hay reseñas en esta categoría.</div>';
     return;
   }
 
@@ -1354,7 +1356,7 @@ function renderReviews() {
 
     const icon = document.createElement('span');
     icon.className = 'row-icon';
-    icon.textContent = '★';
+    icon.innerHTML = art('estrella');
 
     const main = document.createElement('div');
     main.className = 'row-main';
@@ -1393,7 +1395,7 @@ function handleReviewAction(event) {
   const action = button.dataset.action;
 
   if (action === 'delete') {
-    if (!confirm('¿Eliminar la reseña de ' + review.name + '')) return;
+    if (!confirm('¿Eliminar la reseña de ' + review.name + '?')) return;
     Admin.data.reviews = Admin.data.reviews.filter(item => item.id !== id);
   } else {
     review.status = action === 'approve' ? 'approved' : 'rejected';

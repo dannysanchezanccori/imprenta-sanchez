@@ -20,27 +20,13 @@ const REVIEW_QUEUE_KEY = 'imprenta_sanchez_resenas_pendientes';
 // Al abrir index.html con doble clic, las reseñas se envían al servidor local si está activo.
 const LOCAL_SERVER = 'http://localhost:3000';
 const THEME_KEY = 'is_theme';
-const LOGO = { light: 'img/logo_paraclaro.png', dark: 'img/logo_paraoscuro.png' };
+const LOGO = { light: 'img/emblema_paraclaro.png', dark: 'img/emblema_paraoscuro.png' };
 
 /* Iconos de redes sociales dibujados con SVG (se colorean desde CSS). */
 const SOCIAL_ICONS = {
   facebook: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-2.2 0-4 1.8-4 4v2H7v4h3v6h4v-6h3l1-4h-4V8c0-.6.4-1 1-1Z"/></svg>',
   instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.2"/></svg>',
   tiktok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3c.4 2.6 2 4.2 4.5 4.5v3a7 7 0 0 1-4.5-1.6v6.6a5.6 5.6 0 1 1-5.6-5.6c.3 0 .6 0 .9.1v3.1a2.6 2.6 0 1 0 1.7 2.4V3H14Z"/></svg>'
-};
-
-/* Iconos SVG de los servicios (el administrador elige cuál usar). */
-const ICONS = {
-  digital: '<svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>',
-  offset: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 9h10M7 13h7M7 16h4"/></svg>',
-  tarjeta: '<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h5M7 10h8"/></svg>',
-  volante: '<svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M16 3v4h3M8 12h8M8 16h6"/></svg>',
-  banner: '<svg viewBox="0 0 24 24"><path d="M3 7h18v9H3zM7 16v4M17 16v4"/><path d="M3 11c3-2 5 2 8 0s5 2 10 0"/></svg>',
-  sello: '<svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="6"/><path d="M12 8V3M9 3h6M9 14l2 2 4-4"/></svg>',
-  etiqueta: '<svg viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>',
-  afiche: '<svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="3"/><path d="M7 17h10M7 19h6"/></svg>',
-  laminado: '<svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>',
-  default: '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8M12 8v8"/></svg>'
 };
 
 /* ------------------------------- Utilidades ------------------------------ */
@@ -66,6 +52,13 @@ function formatDate(value) {
   const date = new Date(value);
   if (isNaN(date.getTime())) return '';
   return date.toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/* La dirección se guarda sin ciudad: se completa para la web y el mapa. */
+function fullAddress(settings) {
+  const address = String((settings || {}).address || '').trim();
+  if (!address) return 'Cusco, Perú';
+  return /cu[sz]co/i.test(address) ? address : address + ', Cusco';
 }
 
 /* ------------------------------- Tema ------------------------------------ */
@@ -146,15 +139,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   $('#year').textContent = String(new Date().getFullYear());
   initTheme();
   initNav();
-  initReveal();
   await loadData();
   renderAll();
   initVideo();
-  initCarousels();
   initOrder();
   initReviews();
   initChat();
   flushPendingReviews();
+  initReveal();
 });
 
 async function loadData() {
@@ -205,11 +197,9 @@ function applySettings() {
   const s = App.data.settings || {};
 
   $$('[data-setting]').forEach(element => {
-    const value = s[element.dataset.setting] || '';
+    const key = element.dataset.setting;
+    const value = key === 'address' ? fullAddress(s) : s[key] || '';
     element.textContent = value || (element.dataset.setting === 'brand' ? 'Imprenta Sanchez' : 'Por definir');
-  });
-  $$('[data-setting-brand-title]').forEach(element => {
-    element.textContent = s.brand || 'Imprenta Sanchez';
   });
 
   const welcome = 'Hola, quisiera información sobre sus servicios.';
@@ -226,7 +216,7 @@ function applySettings() {
 
   ['contactAddress', 'footerAddress'].forEach(id => {
     const element = document.getElementById(id);
-    if (element) element.textContent = s.address || 'Dirección por definir';
+    if (element) element.textContent = fullAddress(s);
   });
   ['contactHours', 'footerHours'].forEach(id => {
     const element = document.getElementById(id);
@@ -240,7 +230,6 @@ function applySettings() {
     if (s.email) {
       contactEmail.textContent = s.email;
       contactEmail.href = 'mailto:' + s.email;
-      contactEmail.style.color = 'var(--blue)';
     } else {
       contactEmail.textContent = 'Correo por definir';
       contactEmail.removeAttribute('href');
@@ -249,7 +238,7 @@ function applySettings() {
 
   const map = $('#mapFrame');
   if (map) {
-    map.src = 'https://www.google.com/maps?q=' + encodeURIComponent(s.address || 'Imprenta Sanchez') + '&output=embed';
+    map.src = 'https://www.google.com/maps?q=' + encodeURIComponent(fullAddress(s)) + '&output=embed';
   }
 
   const socials = $('#socialLinks');
@@ -295,13 +284,9 @@ function renderServices() {
   const grid = $('#servicesGrid');
   if (!grid) return;
   grid.innerHTML = '';
-  (App.data.services || []).forEach((service, index) => {
+  (App.data.services || []).forEach(service => {
     const card = document.createElement('article');
     card.className = 'service-card';
-
-    const number = document.createElement('span');
-    number.className = 'service-index';
-    number.textContent = String(index + 1).padStart(2, '0');
 
     const media = document.createElement('div');
     media.className = 'service-media';
@@ -315,12 +300,16 @@ function renderServices() {
     } else {
       const icon = document.createElement('div');
       icon.className = 'service-media-icon';
-      icon.innerHTML = ICONS[service.icon] || ICONS.default;
+      icon.innerHTML = artFor(service.title, service.icon);
       media.appendChild(icon);
     }
 
     const body = document.createElement('div');
     body.className = 'service-body';
+
+    const badge = document.createElement('span');
+    badge.className = 'tile service-tile';
+    badge.innerHTML = artFor(service.title, service.icon);
 
     const title = document.createElement('h3');
     title.textContent = service.title || 'Servicio';
@@ -329,7 +318,7 @@ function renderServices() {
     text.textContent = service.description || '';
 
     body.append(title, text);
-    card.append(number, media, body);
+    card.append(media, badge, body);
     grid.appendChild(card);
   });
 }
@@ -339,11 +328,12 @@ function renderServices() {
 
 function renderGallery() {
   const grid = $('#galleryGrid');
-  const empty = $('#galleryEmpty');
   if (!grid) return;
   const items = (App.data.gallery || []).filter(item => item && (item.image || item.title));
   grid.innerHTML = '';
-  if (empty) empty.hidden = items.length > 0;
+  // Sin fotos, la sección y su enlace no se muestran.
+  $('#galeria').hidden = !items.length;
+  $$('[data-gallery-link]').forEach(link => { link.hidden = !items.length; });
   items.forEach((item) => {
     const figure = document.createElement('figure');
     figure.className = 'gallery-item';
@@ -353,7 +343,10 @@ function renderGallery() {
     img.loading = 'lazy';
     img.decoding = 'async';
     img.onerror = () => { img.onerror = null; img.src = 'img/hero-poster.webp'; };
-    figure.appendChild(img);
+    const zoom = document.createElement('div');
+    zoom.className = 'photo-zoom';
+    zoom.appendChild(img);
+    figure.appendChild(zoom);
 
     if (item.title || item.description) {
       const cap = document.createElement('figcaption');
@@ -398,7 +391,10 @@ function renderProducts() {
     image.alt = product.name || 'Producto de imprenta';
     image.loading = 'lazy';
     image.onerror = () => { image.onerror = null; image.src = 'img/producto-tarjetas.svg'; };
-    figure.appendChild(image);
+    const zoom = document.createElement('div');
+    zoom.className = 'photo-zoom';
+    zoom.appendChild(image);
+    figure.appendChild(zoom);
 
     const body = document.createElement('div');
     body.className = 'product-body';
@@ -410,12 +406,17 @@ function renderProducts() {
     }
     const title = document.createElement('h3');
     title.textContent = product.name || '';
+    const badgeArt = document.createElement('span');
+    badgeArt.className = 'tile product-tile';
+    badgeArt.innerHTML = artFor(product.name);
+    figure.appendChild(badgeArt);
     const description = document.createElement('p');
     description.textContent = product.description || '';
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'product-btn';
-    button.textContent = 'Pedir este producto';
+    button.textContent = 'Cotizar';
+    button.setAttribute('aria-label', 'Cotizar ' + (product.name || 'este producto'));
     button.addEventListener('click', () => {
       selectProduct(product.name);
       $('#pedido').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -436,11 +437,8 @@ function renderReviews() {
   track.innerHTML = '';
   const approved = (App.data.reviews || []).filter(review => review.status === 'approved');
 
+  track.hidden = !approved.length;
   if (!approved.length) {
-    const empty = document.createElement('p');
-    empty.className = 'form-note';
-    empty.textContent = 'Aún no hay reseñas publicadas. ¡Sé la primera persona en compartir tu experiencia!';
-    track.appendChild(empty);
     return;
   }
 
@@ -478,7 +476,6 @@ function renderReviews() {
 
 function renderSeasonProducts() {
   const grid = $('#seasonGrid');
-  const empty = $('#seasonEmpty');
   if (!grid) return;
 
   const explicit = (App.data.seasonalProducts || []).filter(item => item && item.name);
@@ -502,13 +499,12 @@ function renderSeasonProducts() {
   });
 
   grid.innerHTML = '';
-  if (empty) empty.hidden = items.length > 0;
+  $('#temporada').hidden = !items.length;
   if (!items.length) return;
 
-  items.forEach((item, index) => {
+  items.forEach(item => {
     const card = document.createElement('article');
     card.className = 'season-card';
-    card.style.transitionDelay = (index % 3) * 70 + 'ms';
 
     const media = document.createElement('div');
     media.className = 'season-media';
@@ -522,7 +518,7 @@ function renderSeasonProducts() {
     } else {
       const icon = document.createElement('div');
       icon.className = 'season-icon';
-      icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 9.5 8.5 3 9.3l5 4.5-1.3 6.7 5.3-3.2 5.3 3.2-1.3-6.7 5-4.5-6.5-.8Z"/></svg>';
+      icon.innerHTML = artFor(item.name);
       media.appendChild(icon);
     }
 
@@ -530,11 +526,6 @@ function renderSeasonProducts() {
     tag.className = 'season-tag';
     tag.textContent = item.badge || 'Temporada';
     media.appendChild(tag);
-
-    const ribbon = document.createElement('span');
-    ribbon.className = 'season-ribbon';
-    ribbon.textContent = 'Edición de temporada';
-    media.appendChild(ribbon);
 
     const body = document.createElement('div');
     body.className = 'season-body';
@@ -546,11 +537,11 @@ function renderSeasonProducts() {
     description.textContent = item.description || 'Consulta por disponibilidad y personalización.';
 
     const action = document.createElement('a');
-    action.className = 'btn btn-primary season-cta';
+    action.className = 'btn btn-ghost season-cta';
     action.href = waUrl((App.data.settings || {}).whatsapp, 'Hola, quisiera consultar por el producto de temporada: ' + (item.name || '') + '.');
     action.target = '_blank';
     action.rel = 'noopener noreferrer';
-    action.textContent = 'Consultar por temporada';
+    action.textContent = 'Consultar por WhatsApp';
 
     body.append(title, description, action);
     card.append(media, body);
@@ -596,7 +587,8 @@ function renderFaqs() {
     const answer = document.createElement('div');
     answer.className = 'faq-answer';
     const paragraph = document.createElement('p');
-    paragraph.textContent = faq.answer;
+    // Respuestas guardadas antes de que la sección cambiara de nombre.
+    paragraph.textContent = faq.answer.replace('«Arma tu pedido»', '«Solicita tu cotización»');
     answer.appendChild(paragraph);
 
     item.append(summary, answer);
@@ -624,156 +616,6 @@ function renderFaqStructuredData(faqs) {
     }))
   }).replace(/</g, '\\u003c');
   document.head.appendChild(script);
-}
-
-/* ------------------------------- Carruseles ------------------------------ */
-
-function initCarousel(track, previousButton, nextButton, options = {}) {
-  if (!track || !previousButton || !nextButton) return;
-
-  let activeAnimation = 0;
-  const stopAnimation = () => { activeAnimation += 1; };
-  const animateTo = (target, duration = 950) => {
-    const animationId = ++activeAnimation;
-    const start = track.scrollLeft;
-    const distance = target - start;
-    if (Math.abs(distance) < 2) { track.scrollLeft = target; return; }
-    const durationMs = duration + Math.min(Math.abs(distance) * 0.35, 320);
-    const startTime = performance.now();
-    const ease = progress => 1 - Math.pow(1 - progress, 5); // salida suave y lenta
-    const prevBehavior = track.style.scrollBehavior;
-    const prevSnap = track.style.scrollSnapType;
-    track.style.scrollBehavior = 'auto';
-    track.style.scrollSnapType = 'none';
-    const restore = () => { track.style.scrollBehavior = prevBehavior; track.style.scrollSnapType = prevSnap; };
-    const step = now => {
-      if (animationId !== activeAnimation) { restore(); return; }
-      const progress = Math.min((now - startTime) / durationMs, 1);
-      track.scrollLeft = start + distance * ease(progress);
-      if (progress < 1) requestAnimationFrame(step);
-      else { track.scrollLeft = target; restore(); }
-    };
-    requestAnimationFrame(step);
-  };
-
-  const move = direction => {
-    if (!track.children.length) return;
-    const amount = options.step === 'card'
-      ? (track.firstElementChild ? track.firstElementChild.getBoundingClientRect().width + 26 : track.clientWidth * 0.85)
-      : track.clientWidth * 0.85;
-    const step = Math.max(220, amount);
-    const max = Math.max(0, track.scrollWidth - track.clientWidth);
-    if (max <= 4) return;
-    const current = track.scrollLeft;
-    let target;
-    let wraps = false;
-    if (direction > 0 && current >= max - 8) { target = 0; wraps = true; }
-    else if (direction < 0 && current <= 8) { target = max; wraps = true; }
-    else if (direction > 0) target = Math.min(max, current + step);
-    else target = Math.max(0, current - step);
-    animateTo(target, wraps ? 900 : 760);
-  };
-
-  // Auto-avance: se mueve solo cada 4s cuando nadie interactúa.
-  const reduceMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-  const shell = track.closest('.carousel-shell') || track.parentElement;
-  let autoTimer = null;
-  let resumeTimer = null;
-  let hovering = false;
-  let focused = false;
-  let dragging = false;
-  let pointerDown = false;
-  const canAuto = () => options.auto && !(reduceMotion && reduceMotion.matches) && !hovering && !focused && !dragging && !pointerDown && !document.hidden;
-  const stopAuto = () => { if (autoTimer) { clearInterval(autoTimer); autoTimer = null; } if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; } };
-  const scheduleAuto = (delay = 0) => {
-    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
-    if (resumeTimer) { clearTimeout(resumeTimer); resumeTimer = null; }
-    if (!canAuto()) return;
-    resumeTimer = setTimeout(() => {
-      resumeTimer = null;
-      if (!canAuto()) return;
-      autoTimer = setInterval(() => { if (canAuto()) move(1); }, Math.max(2500, Number(options.interval) || 4000));
-    }, delay);
-  };
-  const pauseThenResume = (delay = 2500) => { stopAuto(); scheduleAuto(delay); };
-  const userMove = direction => { move(direction); if (options.auto) pauseThenResume(3500); };
-
-  previousButton.disabled = false;
-  nextButton.disabled = false;
-  previousButton.addEventListener('click', () => userMove(-1));
-  nextButton.addEventListener('click', () => userMove(1));
-  track.addEventListener('keydown', event => {
-    if (event.key === 'ArrowLeft') { event.preventDefault(); userMove(-1); }
-    if (event.key === 'ArrowRight') { event.preventDefault(); userMove(1); }
-  });
-
-  // Pausa en hover/foco (mouse/teclado) y reanuda al salir.
-  [track, previousButton, nextButton, shell].forEach(el => {
-    if (!el) return;
-    el.addEventListener('mouseenter', () => { hovering = true; stopAuto(); });
-    el.addEventListener('mouseleave', () => {
-      hovering = !!(shell && shell.matches(':hover'));
-      if (!hovering) scheduleAuto(800);
-    });
-    el.addEventListener('focusin', () => { focused = true; stopAuto(); });
-    el.addEventListener('focusout', () => {
-      focused = !!(shell && shell.contains(document.activeElement));
-      if (!focused) scheduleAuto(800);
-    });
-  });
-
-  // Táctil: pausa mientras toca/desliza y reanuda luego.
-  track.addEventListener('touchstart', () => { pointerDown = true; stopAuto(); }, { passive: true });
-  track.addEventListener('touchend', () => { pointerDown = false; scheduleAuto(2500); }, { passive: true });
-  track.addEventListener('touchcancel', () => { pointerDown = false; scheduleAuto(2500); }, { passive: true });
-  track.addEventListener('wheel', () => { if (options.auto) pauseThenResume(2500); }, { passive: true });
-
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stopAuto(); else scheduleAuto(1200); });
-  if (reduceMotion && reduceMotion.addEventListener) reduceMotion.addEventListener('change', () => { if (reduceMotion.matches) stopAuto(); else scheduleAuto(600); });
-  else if (reduceMotion && reduceMotion.addListener) reduceMotion.addListener(() => { if (reduceMotion.matches) stopAuto(); else scheduleAuto(600); });
-
-  // Arrastre con mouse (en móvil se conserva el desplazamiento táctil nativo).
-  let startX = 0;
-  let startScroll = 0;
-  track.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    pointerDown = true;
-    stopAnimation();
-    dragging = true;
-    stopAuto();
-    startX = event.clientX;
-    startScroll = track.scrollLeft;
-    track.style.scrollSnapType = 'none';
-  });
-  window.addEventListener('pointermove', event => {
-    if (dragging) track.scrollLeft = startScroll - (event.clientX - startX);
-  });
-  window.addEventListener('pointerup', () => {
-    if (!dragging && !pointerDown) return;
-    const wasDragging = dragging;
-    dragging = false;
-    pointerDown = false;
-    if (wasDragging) track.style.scrollSnapType = '';
-    if (wasDragging) scheduleAuto(2500);
-  });
-
-  // Reintenta cuando cambia el tamaño/contenido (imágenes, carga de datos, responsive).
-  const ensureAuto = () => { if (options.auto && !autoTimer && !resumeTimer) scheduleAuto(1200); };
-  if (typeof ResizeObserver !== 'undefined') {
-    const ro = new ResizeObserver(() => ensureAuto());
-    ro.observe(track);
-  }
-  window.addEventListener('load', ensureAuto, { once: true });
-  setTimeout(ensureAuto, 600);
-  setTimeout(ensureAuto, 1800);
-
-  scheduleAuto(1200);
-}
-
-function initCarousels() {
-  initCarousel($('#productsTrack'), $('#productsPrev'), $('#productsNext'), { step: 'card', auto: true, interval: 2500 });
-  initCarousel($('#servicesGrid'), $('#servicesPrev'), $('#servicesNext'), { step: 'card', auto: true, interval: 2500 });
-  initCarousel($('#reviewsTrack'), $('#reviewsPrev'), $('#reviewsNext'), { step: 'card', auto: true, interval: 2500 });
 }
 
 /* --------------------------- Configurador pedido ------------------------- */
@@ -864,7 +706,7 @@ function renderOrderSummary() {
     ['Contacto', values.name + (values.phone ? ' · ' + values.phone : '') + (values.email ? ' · ' + values.email : '')]
   ];
   const box = $('#orderSummary');
-  box.innerHTML = '<h4>Resumen de tu pedido</h4>';
+  box.innerHTML = '<h3>Resumen de tu solicitud</h3>';
   const list = document.createElement('dl');
   rows.forEach(([label, value]) => {
     const dt = document.createElement('dt');
@@ -919,7 +761,7 @@ function initOrder() {
   $('#newOrderBtn').addEventListener('click', () => {
     resetOrder();
     $('#orderForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    toast('Listo para armar otro pedido.', 'success');
+    toast('Listo para otra solicitud.', 'success');
   });
 
   $('#orderForm').addEventListener('submit', event => {
@@ -1092,7 +934,7 @@ function initChat() {
   quick.addEventListener('pointerup', endQuickDrag);
   quick.addEventListener('pointercancel', endQuickDrag);
 
-  ['Servicios', 'Horarios', 'Ubicación', 'Cotización', 'Hacer un pedido'].forEach(label => {
+  ['Servicios', 'Horarios', 'Ubicación', 'Cotización', 'Cómo pedir'].forEach(label => {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.textContent = label;
@@ -1166,36 +1008,31 @@ function botAnswer(rawText) {
   const s = App.data.settings || {};
   const number = String(s.whatsapp || '');
   const wa = { label: '→ Abrir WhatsApp', href: waUrl(number, 'Hola, tengo una consulta.'), external: true };
-  const orderLink = { label: '→ Ir a “Arma tu pedido”', href: '#pedido', close: true };
+  const orderLink = { label: '→ Solicitar cotización', href: '#pedido', close: true };
 
-  if (/nombre|como te llamas|quien eres|tu nombre/.test(text)) {
+  if (/como te llamas|quien eres|tu nombre/.test(text)) {
     return { text: 'Soy Printy, el asistente virtual de ' + (s.brand || 'Imprenta Sanchez') + '. Estoy aquí para ayudarte con tus consultas de impresión. 😊' };
   }
-  if (/hola|buenas|buen dia|hello|hey/.test(text)) {
-    return { text: '¡Hola! Encantados de ayudarte. Puedo contarte sobre nuestros servicios, horarios, ubicación o cómo hacer un pedido.' };
-  }
-  if (/servicio|que hacen|ofrecen|imprimen|producto|catalogo/.test(text)) {
-    const names = (App.data.services || []).slice(0, 6).map(item => '• ' + item.title).join('\n');
-    return {
-      text: 'Trabajamos con:\n' + (names || 'impresión digital, offset y gran formato') +
-        '\n\nTambién puedes ver el catálogo completo en la sección Productos.'
-    };
-  }
-  if (/horario|atienden|abierto|hora|dia de atencion/.test(text)) {
-    return { text: 'Nuestros horarios son:\n' + (s.hours || 'Consúltanos por WhatsApp para conocer los horarios.'), link: wa };
-  }
-  if (/ubicacion|direccion|donde|local|llegar|mapa|domicilio/.test(text)) {
-    return { text: 'Estamos en:\n' + (s.address || 'Dirección por definir'), link: { label: '→ Ver en el mapa', href: '#ubicacion', close: true } };
+  if (/tarda|demora|cuanto tiempo|plazo|cuando (esta|entrega)/.test(text)) {
+    const plain = value => String(value).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const faq = (App.data.faqs || []).find(item => /tarda|demora|plazo/.test(plain(item.question)));
+    return { text: faq ? faq.answer : 'El plazo depende del producto, la cantidad y los acabados. Escríbenos y te lo confirmamos.', link: wa };
   }
   if (/cotiza|precio|cuanto|costo|presupuesto|valor|tarifa/.test(text)) {
     return {
-      text: 'El precio depende del producto, cantidad, medidas, material y acabado. Si completas el configurador, el mensaje llega listo a nuestro WhatsApp y te respondemos sin compromiso.',
+      text: 'Cada trabajo se cotiza según el producto, la cantidad, las medidas, el material y el acabado. Escríbenos y te cotizamos sin compromiso.',
       link: orderLink
     };
   }
-  if (/pedido|arma|hacer|solicitar|pedir|comprar/.test(text)) {
+  if (/\b(horarios?|horas?|atienden|abiertos?|abren|cierran)\b|dias? de atencion/.test(text)) {
+    return { text: 'Nuestros horarios son:\n' + (s.hours || 'Consúltanos por WhatsApp para conocer los horarios.'), link: wa };
+  }
+  if (/ubicacion|direccion|donde|\blocal\b|llegar|mapa|domicilio/.test(text)) {
+    return { text: 'Estamos en:\n' + fullAddress(s), link: { label: '→ Ver en el mapa', href: '#ubicacion', close: true } };
+  }
+  if (/pedido|como pedir|\barma|hacer|solicitar|pedir|comprar/.test(text)) {
     return {
-      text: 'Para pedir: 1) elige producto, 2) indica cantidad y medidas, 3) selecciona material y acabado, 4) agrega comentarios y 5) deja tus datos. Al final se abre WhatsApp con todo armado.',
+      text: 'Es sencillo: elige el producto, indica la cantidad, añade tus comentarios y deja tus datos. Se abrirá WhatsApp con el mensaje listo y ahí definimos medidas, material y acabado, sin compromiso.',
       link: orderLink
     };
   }
@@ -1207,8 +1044,18 @@ function botAnswer(rawText) {
   if (/whatsapp|celular|telefono|contacto/.test(text)) {
     return { text: 'Nuestro WhatsApp es ' + (number || 'el que aparece en la web') + '.', link: wa };
   }
+  if (/servicio|que hacen|ofrecen|imprimen|producto|catalogo/.test(text)) {
+    const names = (App.data.services || []).slice(0, 6).map(item => '• ' + item.title).join('\n');
+    return {
+      text: 'Trabajamos con:\n' + (names || 'impresión offset y digital') +
+        '\n\nTambién puedes ver el catálogo completo en la sección Productos.'
+    };
+  }
   if (/gracias|genial|perfecto/.test(text)) {
     return { text: '¡Con gusto! Si tienes otra duda, aquí estoy. 😊' };
+  }
+  if (/hola|buenas|buen dia|hello|hey/.test(text)) {
+    return { text: '¡Hola! Encantados de ayudarte. Puedo contarte sobre nuestros servicios, horarios, ubicación o cómo hacer un pedido.' };
   }
   return {
     text: 'No estoy seguro de cómo responder eso. Te invito a escribirnos directamente por WhatsApp y te atenderemos personalmente.',
@@ -1216,33 +1063,27 @@ function botAnswer(rawText) {
   };
 }
 
-/* --------------------------- Animaciones de entrada ---------------------- */
+/* --------------------------- Aparición suave ----------------------------- */
 
-let revealObserver = null;
-
+/* Los bloques entran con suavidad al llegar a ellos. Sin JavaScript, el
+   contenido se ve desde el principio. */
 function initReveal() {
-  $$('[data-reveal]').forEach(element => {
-    if (element.dataset.delay) element.style.transitionDelay = element.dataset.delay + 'ms';
+  if (!('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    entry.target.classList.add('is-in');
+    observer.unobserve(entry.target);
+  }), { rootMargin: '0px 0px -6% 0px' });
+  $$('.section-head, .service-card, .product-card, .season-card, .process-list li, .order-aside, .order-form, .about-copy, .values > div, .gallery-item, .review-card, .review-form-wrap, .faq-item, .contact-list li, .map-frame').forEach(element => {
+    if (element.getBoundingClientRect().top < window.innerHeight) return;
+    const position = Array.prototype.indexOf.call(element.parentElement.children, element);
+    element.style.setProperty('--delay', (position % 4) * 70 + 'ms');
+    element.classList.add('reveal');
+    observer.observe(element);
   });
-  if ('IntersectionObserver' in window) {
-    revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
-    $$('[data-reveal]').forEach(element => revealObserver.observe(element));
-  } else {
-    $$('[data-reveal]').forEach(element => element.classList.add('is-visible'));
-  }
 }
 
-function observeReveals(root) {
-  if (!revealObserver) return;
-  $$('[data-reveal]', root).forEach(element => revealObserver.observe(element));
-}
+/* ------------------------------- Navegación ------------------------------ */
 
 function initNav() {
   const toggle = $('#navToggle');
@@ -1257,5 +1098,6 @@ function initNav() {
   }));
   window.addEventListener('scroll', () => {
     $('#siteHeader').classList.toggle('is-scrolled', window.scrollY > 12);
+    $('#chatToggle').parentElement.classList.toggle('is-compact', window.scrollY > 240);
   }, { passive: true });
 }

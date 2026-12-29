@@ -93,23 +93,8 @@ create policy reviews_public_insert on public.reviews
     and rating between 1 and 5
   );
 
--- --------------------------- Políticas del panel ---------------------------
-
-drop policy if exists site_settings_admin_all on public.site_settings;
-create policy site_settings_admin_all on public.site_settings
-  for all to authenticated using (true) with check (true);
-
-drop policy if exists services_admin_all on public.services;
-create policy services_admin_all on public.services
-  for all to authenticated using (true) with check (true);
-
-drop policy if exists products_admin_all on public.products;
-create policy products_admin_all on public.products
-  for all to authenticated using (true) with check (true);
-
-drop policy if exists reviews_admin_all on public.reviews;
-create policy reviews_admin_all on public.reviews
-  for all to authenticated using (true) with check (true);
+-- Las políticas del panel (quién puede editar) están en seguridad.sql.
+-- Ejecútalo después de este archivo y de crear tu usuario.
 
 -- ----------------------- Storage para imágenes -----------------------------
 
@@ -120,17 +105,5 @@ on conflict (id) do update set public = true;
 drop policy if exists imagenes_public_read on storage.objects;
 create policy imagenes_public_read on storage.objects
   for select using (bucket_id = 'imagenes');
-
-drop policy if exists imagenes_admin_insert on storage.objects;
-create policy imagenes_admin_insert on storage.objects
-  for insert to authenticated with check (bucket_id = 'imagenes');
-
-drop policy if exists imagenes_admin_update on storage.objects;
-create policy imagenes_admin_update on storage.objects
-  for update to authenticated using (bucket_id = 'imagenes') with check (bucket_id = 'imagenes');
-
-drop policy if exists imagenes_admin_delete on storage.objects;
-create policy imagenes_admin_delete on storage.objects
-  for delete to authenticated using (bucket_id = 'imagenes');
 
 -- Fin del archivo.

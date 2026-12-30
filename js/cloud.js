@@ -46,7 +46,8 @@ const Cloud = (() => {
     }
     if (response.status === 204) return null;
     const type = response.headers.get('content-type') || '';
-    return type.includes('json') ? response.json() : response.text();
+    const text = await response.text();
+    return type.includes('json') ? (text ? JSON.parse(text) : null) : text;
   }
   function setSession(data) {
     if (!data || !data.access_token) return;
@@ -208,11 +209,12 @@ const Cloud = (() => {
   }
   /* --------------------------- Web p├║blica --------------------------- */
   async function publicData() {
-    const [settingsRows, faqRows, seasonalRows, galleryRows, services, products, reviews] = await Promise.all([
+    const [settingsRows, faqRows, seasonalRows, galleryRows, clientRows, services, products, reviews] = await Promise.all([
       request('/rest/v1/site_settings?select=value&id=' + eq('main'), { token: null }),
       request('/rest/v1/site_settings?select=value&id=' + eq('faqs'), { token: null }),
       request('/rest/v1/site_settings?select=value&id=' + eq('seasonal_products'), { token: null }),
       request('/rest/v1/site_settings?select=value&id=' + eq('gallery'), { token: null }),
+      request('/rest/v1/site_settings?select=value&id=' + eq('clients'), { token: null }),
       request('/rest/v1/services?select=id,title,description,icon,image,position&order=position.asc,id.asc', { token: null }),
       request('/rest/v1/products?select=id,name,description,image,badge,position&order=position.asc,id.asc', { token: null }),
       request('/rest/v1/reviews?select=id,name,text,rating,status,date&status=' + eq('approved') + '&order=date.desc', { token: null })
@@ -227,7 +229,9 @@ const Cloud = (() => {
       reviews: reviews || [],
       faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs(),
       seasonalProducts,
-      gallery: normalizeGallery(galleryRows[0] && galleryRows[0].value) || fallbackGallery()
+      gallery: normalizeGallery(galleryRows[0] && galleryRows[0].value) || fallbackGallery(),
+      // Los logos de empresas usan el mismo formato que la galería (título + imagen).
+      clients: normalizeGallery(clientRows[0] && clientRows[0].value)
     };
   }
 
@@ -248,11 +252,12 @@ const Cloud = (() => {
   }
   /* ----------------------------- Panel ------------------------------- */
   async function loadAdminData() {
-    const [settingsRows, faqRows, seasonalRows, galleryRows, services, products, reviews] = await Promise.all([
+    const [settingsRows, faqRows, seasonalRows, galleryRows, clientRows, services, products, reviews] = await Promise.all([
       adminRequest('/rest/v1/site_settings?select=value&id=' + eq('main')),
       adminRequest('/rest/v1/site_settings?select=value&id=' + eq('faqs')),
       adminRequest('/rest/v1/site_settings?select=value&id=' + eq('seasonal_products')),
       adminRequest('/rest/v1/site_settings?select=value&id=' + eq('gallery')),
+      adminRequest('/rest/v1/site_settings?select=value&id=' + eq('clients')),
       adminRequest('/rest/v1/services?select=id,title,description,icon,image,position&order=position.asc,id.asc'),
       adminRequest('/rest/v1/products?select=id,name,description,image,badge,position&order=position.asc,id.asc'),
       adminRequest('/rest/v1/reviews?select=id,name,text,rating,status,date&order=date.desc')
@@ -268,6 +273,8 @@ const Cloud = (() => {
       faqs: normalizeFaqs(faqRows[0] && faqRows[0].value) || fallbackFaqs(),
       seasonalProducts,
       gallery: normalizeGallery(galleryRows[0] && galleryRows[0].value) || fallbackGallery(),
+      // Los logos de empresas usan el mismo formato que la galería (título + imagen).
+      clients: normalizeGallery(clientRows[0] && clientRows[0].value),
       admin: { username: email ? email.split('@')[0] : 'Administrador', email }
     };
   }
@@ -306,6 +313,7 @@ const Cloud = (() => {
     await saveSetting('faqs', { items: payload.faqs || [] }, { items: old.faqs });
     await saveSetting('seasonal_products', { items: payload.seasonalProducts || [] }, { items: old.seasonalProducts });
     await saveSetting('gallery', { items: payload.gallery || [] }, { items: old.gallery });
+    await saveSetting('clients', { items: payload.clients || [] }, { items: old.clients || [] });
     await syncTable('services', payload.services, baseline && baseline.services,
       (row, index) => ({ ...row, position: index }));
     await syncTable('products', (payload.products || []).map(p => ({

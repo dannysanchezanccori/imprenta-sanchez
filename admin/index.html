@@ -10,14 +10,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/admin.css?v=20261229">
-  <script src="../js/data.js?v=20261229"></script>
-  <script src="../js/cloud-config.js?v=20261229"></script>
-  <script src="../js/cloud.js?v=20261229"></script>
-  <script src="../js/admin.js?v=20261229" defer></script>
+  <link rel="stylesheet" href="../css/admin.css?v=20261230">
+  <script src="../js/data.js?v=20261230"></script>
+  <script src="../js/cloud-config.js?v=20261230"></script>
+  <script src="../js/cloud.js?v=20261230"></script>
+  <script src="../js/admin.js?v=20261230" defer></script>
 </head>
 <body>
-  <script src="../js/iconos.js?v=20261229"></script>
+  <script src="../js/iconos.js?v=20261230"></script>
   <!-- Saludo de bienvenida a pantalla completa después del login -->
   <div class="login-curtain" id="loginCurtain" role="status" aria-live="polite" hidden>
     <div class="login-curtain-card">
@@ -44,6 +44,7 @@
         <button type="button" class="side-link" data-tab="servicios"><span class="tile"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-prensa"/></svg></span> Servicios</button>
         <button type="button" class="side-link" data-tab="productos"><span class="tile"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-tarjeta"/></svg></span> Productos</button>
         <button type="button" class="side-link" data-tab="galeria"><span class="tile"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-galeria"/></svg></span> Galería</button>
+        <button type="button" class="side-link" data-tab="empresas"><span class="tile"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-empresa"/></svg></span> Empresas</button>
         <button type="button" class="side-link" data-tab="faqs"><span class="tile"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-pregunta"/></svg></span> Preguntas frecuentes</button>
         <button type="button" class="side-link" data-tab="resenas"><span class="tile"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-estrella"/></svg></span> Reseñas <span class="side-badge" id="pendingReviewsBadge" title="Reseñas pendientes de aprobación">0</span></button>
         <button type="button" class="side-link" data-tab="seguridad"><span class="tile"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-candado"/></svg></span> Seguridad</button>
@@ -246,6 +247,14 @@
           </section>
 
           <!-- Preguntas frecuentes -->
+          <section class="panel" data-panel="empresas" hidden>
+            <div class="panel-head">
+              <span class="tile tile-lg"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-empresa"/></svg></span><div><h2>Empresas</h2><p>Logos de empresas para las que ya trabajaste. Si no hay ninguno, la sección no se muestra en la web.</p></div>
+              <button class="btn primary" id="clientAddBtn" type="button">+ Agregar empresa</button>
+            </div>
+            <div class="product-grid" id="clientList"></div>
+          </section>
+
           <section class="panel" data-panel="faqs" hidden>
             <div class="panel-head">
               <span class="tile t-red tile-lg"><svg class="art" viewBox="0 0 64 64" aria-hidden="true"><use href="#a-pregunta"/></svg></span><div><h2>Preguntas frecuentes</h2><p>Se muestran en la web para resolver dudas antes de que el cliente escriba. Puedes editarlas o reordenarlas eliminando y volviendo a crear.</p></div>
@@ -354,6 +363,19 @@
         <div class="form-actions">
           <button class="btn primary" id="gallerySubmit" type="submit">Guardar foto</button>
           <button class="btn ghost" id="galleryCancel" type="button">Cancelar</button>
+        </div>
+      </form>
+
+<form class="editor-form" id="clientForm" novalidate hidden>
+        <input type="hidden" id="clientId">
+        <div class="form-grid">
+          <div class="field full"><label for="clientName">Nombre de la empresa</label><input id="clientName" type="text" maxlength="120" placeholder="Ej. Colegio San Martín"></div>
+          <div class="field full"><label for="clientFile">Logo</label><input id="clientFile" type="file" accept="image/png,image/jpeg,image/webp"><small>Mejor en PNG con fondo transparente o blanco. Pide permiso a la empresa antes de publicarlo.</small></div>
+          <div class="field full logo-preview" id="clientPreviewBox" hidden><img id="clientPreview" alt="Vista previa del logo"></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn primary" id="clientSubmit" type="submit">Guardar empresa</button>
+          <button class="btn ghost" id="clientCancel" type="button">Cancelar</button>
         </div>
       </form>
 

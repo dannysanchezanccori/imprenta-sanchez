@@ -189,5 +189,6 @@ window.SITE_DATA_DEFAULT = {
       "badge": "Temporada"
     }
   ],
-  "gallery": []
+  "gallery": [],
+  "clients": []
 };

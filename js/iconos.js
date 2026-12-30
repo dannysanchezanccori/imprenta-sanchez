@@ -42,6 +42,8 @@ const ART = {
   candado: '<path d="M20 30V19a12 12 0 0 1 24 0v11" fill="none" stroke-width="4"/><rect x="11" y="28" width="42" height="29" rx="8" fill="#ffd400"/><circle cx="32" cy="40" r="4" fill="#f0322f"/><path d="M32 44v6"/>',
   capas: '<path d="m32 31 25 12-25 13L7 43z" fill="#ec008c"/><path d="m32 20 25 12-25 13L7 32z" fill="#ffd400"/><path d="m32 8 25 12-25 13L7 20z" fill="#7fd4f7"/>',
   avion: '<path d="M6 30 58 8 44 54 28 40z" fill="#fff"/><path d="M58 8 28 40v15l7-9" fill="#7fd4f7"/>',
+  empresa: '<path d="M37 26h18v31H37z" fill="#ffd400"/><path d="M10 9h28v48H10z" fill="#1583d0"/><path d="M18 18h4M27 18h4M18 27h4M27 27h4M18 36h4M27 36h4" stroke="#fff" stroke-width="4.500"/><path d="M20 45h9v12h-9z" fill="#f0322f"/><path d="M46 35h2M46 44h2" stroke-width="4"/><path d="M5 57h54"/>',
+  camion: '<path d="M5 15h34v31H5z" fill="#1583d0"/><path d="M39 25h11l9 11v10H39z" fill="#ffd400"/><path d="M45 31h4l4 5h-8z" fill="#fff"/><path d="M13 25h15M13 33h9" stroke="#fff"/><circle cx="18" cy="48" r="6.500" fill="#fff"/><circle cx="47" cy="48" r="6.500" fill="#fff"/>',
   gotas: '<path d="M22 8s13 15 13 24a13 13 0 0 1-26 0C9 23 22 8 22 8z" fill="#00aeef"/><path d="M46 26s10 11 10 18a10 10 0 0 1-20 0c0-7 10-18 10-18z" fill="#ec008c"/><path d="M16 33a6 6 0 0 0 5 6" stroke="#fff" fill="none"/>'
 };
 

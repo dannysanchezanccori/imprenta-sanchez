@@ -337,6 +337,11 @@ html[data-theme="dark"] .toast { background: #26394d; }
   .welcome { padding: 20px; }
   .editor-drawer { border-radius: 0; }
 }
+.client-admin-card img, .logo-preview img { object-fit: contain; padding: 18px; background: #fff; }
+.client-admin-card img { aspect-ratio: 16/9; border-bottom: 1px solid var(--line); }
+.client-admin-card h3 { margin-bottom: 14px; }
+.client-admin-card .row-actions { flex-wrap: wrap; margin-top: auto; }
+.logo-preview img { width: 100%; height: 150px; border: 1px solid var(--line); border-radius: 16px; }
 /* Las fotos se agrandan al pasar el mouse. */
 .product-admin-card img, .list-row .row-icon img { transition: transform .7s var(--ease); }
 .product-admin-card:hover img { transform: scale(1.12); }

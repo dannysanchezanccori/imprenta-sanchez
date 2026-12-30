@@ -32,6 +32,7 @@ const PAGE_TEXT = {
   servicios: ['Servicios', 'Gestiona lo que ofrece tu imprenta'],
   productos: ['Productos', 'Administra el catálogo público'],
   galeria: ['Galería', 'Publica fotos de tus trabajos realizados'],
+  empresas: ['Empresas', 'Muestra los logos de las empresas con las que trabajaste'],
   faqs: ['Preguntas frecuentes', 'Edita las dudas que se muestran en la web'],
   resenas: ['Reseñas', 'Aprueba o rechaza los comentarios recibidos'],
   seguridad: ['Seguridad', 'Protege el acceso a tu panel']
@@ -189,6 +190,14 @@ function bindEvents() {
   $('#serviceAddBtn').addEventListener('click', () => openEditor('service'));
   $('#productAddBtn').addEventListener('click', () => openEditor('product'));
   const gAdd = $('#galleryAddBtn'); if (gAdd) gAdd.addEventListener('click', () => openEditor('gallery'));
+  $('#clientAddBtn').addEventListener('click', () => openEditor('client'));
+  $('#clientForm').addEventListener('submit', saveClient);
+  $('#clientCancel').addEventListener('click', closeEditor);
+  $('#clientList').addEventListener('click', handleClientAction);
+  $('#clientFile').addEventListener('change', () => {
+    const file = $('#clientFile').files[0];
+    if (file) showClientPreview(URL.createObjectURL(file));
+  });
   $('#faqAddBtn').addEventListener('click', () => openEditor('faq'));
   $('#editorClose').addEventListener('click', closeEditor);
   $('#editorBackdrop').addEventListener('click', closeEditor);
@@ -243,17 +252,19 @@ function openEditor(kind, item = null) {
   const isProduct = kind === 'product';
   const isFaq = kind === 'faq';
   const isGallery = kind === 'gallery';
-  const isService = !isProduct && !isFaq && !isGallery;
+  const isClient = kind === 'client';
+  const isService = !isProduct && !isFaq && !isGallery && !isClient;
   const drawer = $('#editorDrawer');
   const backdrop = $('#editorBackdrop');
 
   $('#productForm').hidden = !isProduct;
   $('#serviceForm').hidden = !isService;
   $('#faqForm').hidden = !isFaq;
+  $('#clientForm').hidden = !isClient;
   const gForm = $('#galleryForm'); if (gForm) gForm.hidden = !isGallery;
-  $('#editorKicker').textContent = isProduct ? 'Productos' : isFaq ? 'Preguntas frecuentes' : isGallery ? 'Galería' : 'Servicios';
-  const noun = isProduct ? 'producto' : isFaq ? 'pregunta frecuente' : isGallery ? 'foto' : 'servicio';
-  const prefix = item ? 'Editar ' : (isFaq || isGallery ? 'Nueva ' : 'Nuevo ');
+  $('#editorKicker').textContent = isProduct ? 'Productos' : isFaq ? 'Preguntas frecuentes' : isGallery ? 'Galería' : isClient ? 'Empresas' : 'Servicios';
+  const noun = isProduct ? 'producto' : isFaq ? 'pregunta frecuente' : isGallery ? 'foto' : isClient ? 'empresa' : 'servicio';
+  const prefix = item ? 'Editar ' : (isFaq || isGallery || isClient ? 'Nueva ' : 'Nuevo ');
   $('#editorTitle').textContent = prefix + noun;
 
   if (isProduct) {
@@ -265,6 +276,8 @@ function openEditor(kind, item = null) {
   } else if (isGallery) {
     if (item) fillGalleryForm(item);
     else resetGalleryForm();
+  } else if (isClient) {
+    fillClientForm(item);
   } else {
     if (item) fillServiceForm(item);
     else resetServiceForm();
@@ -447,6 +460,7 @@ async function loadAdmin() {
       if (!Array.isArray(data.faqs)) data.faqs = [];
       if (!Array.isArray(data.seasonalProducts)) data.seasonalProducts = [];
       if (!Array.isArray(data.gallery)) data.gallery = [];
+      if (!Array.isArray(data.clients)) data.clients = [];
       mergeSeasonalFlags(data);
       Admin.data = data;
       Admin.baseline = JSON.parse(JSON.stringify(data));
@@ -466,6 +480,7 @@ async function loadAdmin() {
     const data = await api('/api/admin');
     if (!Array.isArray(data.faqs)) data.faqs = [];
     if (!Array.isArray(data.gallery)) data.gallery = [];
+    if (!Array.isArray(data.clients)) data.clients = [];
     mergeSeasonalFlags(data);
     Admin.data = data;
     Admin.baseline = JSON.parse(JSON.stringify(data));
@@ -498,6 +513,7 @@ function renderAll() {
   renderServices();
   renderProducts();
   renderGallery();
+  renderClients();
   renderFaqs();
   renderReviews();
 }
@@ -522,7 +538,8 @@ async function saveState() {
     seasonalProducts,
     reviews: Admin.data.reviews,
     faqs: Admin.data.faqs,
-    gallery: Admin.data.gallery || []
+    gallery: Admin.data.gallery || [],
+    clients: Admin.data.clients || []
   };
   Admin.saving = true;
   try {
@@ -1229,6 +1246,131 @@ async function saveGallery(event) {
   } finally {
     submit.disabled = false;
     if (submit.textContent === 'Guardando...') submit.textContent = 'Guardar foto';
+  }
+}
+
+/* -------------------------------- Empresas ------------------------------- */
+
+function clientImageUrl(path) {
+  const source = String(path || '');
+  return !source || /^(https?:|blob:)/i.test(source) ? source : '../' + source.replace(/^\.\.\//, '');
+}
+
+function showClientPreview(source) {
+  $('#clientPreviewBox').hidden = !source;
+  if (source) $('#clientPreview').src = source;
+  else $('#clientPreview').removeAttribute('src');
+}
+
+function renderClients() {
+  const list = $('#clientList');
+  const clients = Admin.data.clients || [];
+  list.innerHTML = '';
+  if (!clients.length) {
+    list.innerHTML = '<div class="empty-state">' + art('empresa') + 'Todavía no hay empresas. Agrega el primer logo con el botón «Agregar empresa».</div>';
+    return;
+  }
+  clients.forEach((client, index) => {
+    const card = document.createElement('article');
+    card.className = 'product-admin-card client-admin-card';
+    const image = document.createElement('img');
+    image.src = clientImageUrl(client.image);
+    image.alt = 'Logo de ' + (client.title || 'la empresa');
+    image.loading = 'lazy';
+    const body = document.createElement('div');
+    body.className = 'pac-body';
+    const title = document.createElement('h3');
+    title.textContent = client.title || 'Empresa';
+    const actions = document.createElement('div');
+    actions.className = 'row-actions';
+    const before = makeButton('←', 'ghost', 'before', client.id);
+    before.setAttribute('aria-label', 'Mover antes a ' + client.title);
+    before.disabled = index === 0;
+    const after = makeButton('→', 'ghost', 'after', client.id);
+    after.setAttribute('aria-label', 'Mover después a ' + client.title);
+    after.disabled = index === clients.length - 1;
+    actions.append(before, after,
+      makeButton('Editar', 'ghost', 'edit', client.id),
+      makeButton('Eliminar', 'danger', 'delete', client.id));
+    body.append(title, actions);
+    card.append(image, body);
+    list.appendChild(card);
+  });
+}
+
+function fillClientForm(client) {
+  $('#clientForm').reset();
+  $('#clientId').value = client ? client.id : '';
+  $('#clientName').value = client ? client.title : '';
+  $('#clientSubmit').textContent = client ? 'Guardar cambios' : 'Guardar empresa';
+  showClientPreview(client ? clientImageUrl(client.image) : '');
+}
+
+// Guarda la lista nueva; si falla, el panel vuelve a mostrar la anterior.
+async function saveClients(clients) {
+  const previous = Admin.data.clients;
+  Admin.data.clients = clients;
+  try {
+    await saveState();
+  } catch (err) {
+    Admin.data.clients = previous;
+    renderClients();
+    throw err;
+  }
+}
+
+function handleClientAction(event) {
+  const button = event.target.closest('button[data-action]');
+  if (!button || Admin.saving) return;
+  const clients = (Admin.data.clients || []).slice();
+  const index = clients.findIndex(x => x.id === button.dataset.id);
+  if (index < 0) return;
+  const client = clients[index];
+  const action = button.dataset.action;
+
+  if (action === 'edit') {
+    openEditor('client', client);
+  } else if (action === 'before' || action === 'after') {
+    clients.splice(index, 1);
+    clients.splice(index + (action === 'before' ? -1 : 1), 0, client);
+    saveClients(clients).catch(err => toast(err.message, 'error'));
+  } else if (action === 'delete' && confirm('¿Eliminar a ' + client.title + ' de la web?')) {
+    clients.splice(index, 1);
+    saveClients(clients)
+      .then(() => deleteImage(client.image))
+      .catch(err => toast(err.message, 'error'));
+  }
+}
+
+async function saveClient(event) {
+  event.preventDefault();
+  const id = $('#clientId').value;
+  const title = $('#clientName').value.trim();
+  const file = $('#clientFile').files[0];
+  const clients = (Admin.data.clients || []).slice();
+  const index = clients.findIndex(x => x.id === id);
+  if (!title) { toast('Escribe el nombre de la empresa.', 'error'); return; }
+  if (!file && index < 0) { toast('Sube el logo de la empresa.', 'error'); return; }
+  if (file && !/^image\/(png|jpeg|webp)$/.test(file.type)) { toast('El logo debe ser PNG, JPG o WebP.', 'error'); return; }
+
+  const submit = $('#clientSubmit');
+  const label = submit.textContent;
+  submit.disabled = true;
+  submit.textContent = 'Guardando...';
+  try {
+    const oldImage = index >= 0 ? clients[index].image : '';
+    const image = file ? await uploadImage(file) : oldImage;
+    const client = { id: index >= 0 ? id : 'emp_' + Date.now(), title, description: '', image };
+    if (index >= 0) clients[index] = client;
+    else clients.push(client);
+    await saveClients(clients);
+    closeEditor();
+    if (oldImage && oldImage !== image) await deleteImage(oldImage).catch(() => {});
+  } catch (err) {
+    toast(err.message, 'error');
+  } finally {
+    submit.disabled = false;
+    submit.textContent = label;
   }
 }
 

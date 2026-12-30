@@ -186,6 +186,7 @@ function renderAll() {
   renderServices();
   renderProducts();
   renderGallery();
+  renderClients();
   renderReviews();
   renderFaqs();
   fillOrderProducts();
@@ -366,6 +367,55 @@ function renderGallery() {
     grid.appendChild(figure);
   });
 }
+
+/* ------------------------- Empresas (logos) ------------------------------ */
+
+function renderClients() {
+  const view = $('#clientsView');
+  if (!view) return;
+  const clients = (App.data.clients || []).filter(item => item && item.image);
+  view.innerHTML = '';
+  $('#empresas').hidden = !clients.length;
+  if (!clients.length) return;
+
+  const buildRow = copy => {
+    const row = document.createElement('ul');
+    row.className = 'clients-row';
+    if (copy) row.setAttribute('aria-hidden', 'true');
+    clients.forEach(client => {
+      const item = document.createElement('li');
+      item.className = 'client-card';
+      const image = document.createElement('img');
+      image.src = client.image;
+      image.alt = copy ? '' : (client.title || 'Empresa cliente');
+      image.decoding = 'async';
+      image.onerror = () => {
+        const name = document.createElement('strong');
+        name.textContent = client.title || '';
+        image.replaceWith(name);
+      };
+      item.appendChild(image);
+      row.appendChild(item);
+    });
+    return row;
+  };
+
+  // Con 6 o más logos la fila se desliza sola; con menos queda fija.
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slide = clients.length >= 6 && !reduceMotion;
+  view.classList.toggle('is-sliding', slide);
+  view.appendChild(buildRow(false));
+  if (slide) {
+    view.style.setProperty('--time', clients.length * 5 + 's');
+    view.appendChild(buildRow(true));
+  } else if (clients.length < 6) {
+    const invite = document.createElement('li');
+    invite.className = 'client-card client-invite';
+    invite.innerHTML = '<a href="#pedido"><strong>¿Y tu empresa?</strong><span>Solicita tu cotización</span></a>';
+    view.firstChild.appendChild(invite);
+  }
+}
+
 function renderProducts() {
   const track = $('#productsTrack');
   if (!track) return;
@@ -884,7 +934,7 @@ function initChat() {
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) close(); });
 
   addBotMessage('¡Hola! 👋 Soy Printy, tu asistente en ' + (settings.brand || 'la imprenta') +
-    '. Puedo ayudarte con servicios, horarios, ubicación y pedidos. ¿Qué necesitas?');
+    '. Puedo ayudarte con servicios, horarios, ubicación, envíos y pedidos. ¿Qué necesitas?');
 
   const quick = $('#chatQuick');
   const quickPrev = $('#chatQuickPrev');
@@ -934,7 +984,7 @@ function initChat() {
   quick.addEventListener('pointerup', endQuickDrag);
   quick.addEventListener('pointercancel', endQuickDrag);
 
-  ['Servicios', 'Horarios', 'Ubicación', 'Cotización', 'Cómo pedir'].forEach(label => {
+  ['Servicios', 'Horarios', 'Ubicación', 'Envíos', 'Cotización', 'Cómo pedir'].forEach(label => {
     const chip = document.createElement('button');
     chip.type = 'button';
     chip.textContent = label;
@@ -1018,6 +1068,9 @@ function botAnswer(rawText) {
     const faq = (App.data.faqs || []).find(item => /tarda|demora|plazo/.test(plain(item.question)));
     return { text: faq ? faq.answer : 'El plazo depende del producto, la cantidad y los acabados. Escríbenos y te lo confirmamos.', link: wa };
   }
+  if (/\benvios?\b|\benvian\b|delivery|a domicilio|provincia/.test(text)) {
+    return { text: 'Sí, hacemos envíos a todo Cusco y provincias. 🚚 Escríbenos con tu ubicación y lo que necesitas, y lo coordinamos contigo.', link: wa };
+  }
   if (/cotiza|precio|cuanto|costo|presupuesto|valor|tarifa/.test(text)) {
     return {
       text: 'Cada trabajo se cotiza según el producto, la cantidad, las medidas, el material y el acabado. Escríbenos y te cotizamos sin compromiso.',
@@ -1074,7 +1127,7 @@ function initReveal() {
     entry.target.classList.add('is-in');
     observer.unobserve(entry.target);
   }), { rootMargin: '0px 0px -6% 0px' });
-  $$('.section-head, .service-card, .product-card, .season-card, .process-list li, .order-aside, .order-form, .about-copy, .values > div, .gallery-item, .review-card, .review-form-wrap, .faq-item, .contact-list li, .map-frame').forEach(element => {
+  $$('.section-head, .service-card, .product-card, .season-card, .process-list li, .order-aside, .order-form, .about-copy, .values > div, .gallery-item, .clients-view, .review-card, .review-form-wrap, .faq-item, .contact-list li, .map-frame').forEach(element => {
     if (element.getBoundingClientRect().top < window.innerHeight) return;
     const position = Array.prototype.indexOf.call(element.parentElement.children, element);
     element.style.setProperty('--delay', (position % 4) * 70 + 'ms');

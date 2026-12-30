@@ -302,6 +302,7 @@ def main() -> None:
 
     seasonal = normalize_seasonal(rows.get("seasonal_products"), cache, used_names, stats)
     gallery = normalize_gallery(rows.get("gallery"), cache, used_names, stats)
+    clients = normalize_gallery(rows.get("clients"), cache, used_names, stats)
     services_clean = [clean_service(r, cache, used_names, stats) for r in services if isinstance(r, dict)]
     products_clean = [clean_product(r, cache, used_names, stats) for r in products if isinstance(r, dict)]
     reviews_clean = [clean_review(r) for r in reviews if isinstance(r, dict)]
@@ -314,6 +315,7 @@ def main() -> None:
         "faqs": faqs,
         "seasonalProducts": seasonal,
         "gallery": gallery,
+        "clients": clients,
     }
 
     js = "/* Archivo generado autom?ticamente por exportar-datos.py. No editar a mano. */\n"

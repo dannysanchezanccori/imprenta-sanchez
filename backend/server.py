@@ -60,7 +60,7 @@ def default_data():
             'hours': 'Lunes a viernes, 9:00 – 19:00 · Sábados, 9:00 – 13:00',
             'facebook': '', 'instagram': '', 'tiktok': ''
         },
-        'services': [], 'products': [], 'reviews': [], 'faqs': [], 'gallery': [],
+        'services': [], 'products': [], 'reviews': [], 'faqs': [], 'gallery': [], 'clients': [],
         'admin': dict(SEED_ADMIN)
     }
 
@@ -82,7 +82,9 @@ def public_data(data):
         'products': [dict(p) for p in data['products']],
         'reviews': [dict(r) for r in data['reviews'] if r.get('status') == 'approved'],
         'faqs': [dict(f) for f in data.get('faqs', [])],
-        'seasonalProducts': seasonal
+        'seasonalProducts': seasonal,
+        'gallery': [dict(g) for g in data.get('gallery', [])],
+        'clients': [dict(c) for c in data.get('clients', [])]
     }
 
 
@@ -226,6 +228,16 @@ def normalize_state(body, previous):
     else:
         gallery = previous.get('gallery', [])
 
+    if isinstance(body.get('clients'), list):
+        clients = [{
+            'id': text(item.get('id') or secrets.token_hex(8), 80),
+            'title': text(item.get('title'), 120),
+            'description': '',
+            'image': text(item.get('image'), 600)
+        } for item in body['clients'][:100] if isinstance(item, dict) and item.get('image')]
+    else:
+        clients = previous.get('clients', [])
+
     if isinstance(body.get('faqs'), list):
         faqs = []
         for item in body['faqs'][:100]:
@@ -239,7 +251,7 @@ def normalize_state(body, previous):
         faqs = previous.get('faqs', [])
 
     return {'settings': settings, 'services': services, 'products': products,
-            'reviews': reviews, 'faqs': faqs, 'gallery': gallery, 'seasonalProducts': seasonal_products, 'admin': previous['admin']}
+            'reviews': reviews, 'faqs': faqs, 'gallery': gallery, 'clients': clients, 'seasonalProducts': seasonal_products, 'admin': previous['admin']}
 
 
 # --------------------------------- Servidor ---------------------------------

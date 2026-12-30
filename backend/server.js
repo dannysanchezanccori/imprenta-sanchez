@@ -49,7 +49,7 @@ function defaultData() {
       hours: 'Lunes a viernes, 9:00 a.m. - 7:00 p.m. / S?bados, 9:00 a.m. - 1:00 p.m.',
       facebook: '', instagram: '', tiktok: '', heroPhoto1: '', heroPhoto2: '', heroPhoto3: ''
     },
-    services: [], products: [], reviews: [], faqs: [], seasonalProducts: [], gallery: [],
+    services: [], products: [], reviews: [], faqs: [], seasonalProducts: [], gallery: [], clients: [],
     admin: { ...SEED_ADMIN }
   };
 }
@@ -63,7 +63,8 @@ function publicData(data) {
     reviews: data.reviews.filter(r => r.status === 'approved').map(r => ({ ...r })),
     faqs: (data.faqs || []).map(f => ({ ...f })),
     seasonalProducts: (data.seasonalProducts || []).map(p => ({ ...p })),
-    gallery: (data.gallery || []).map(g => ({ ...g }))
+    gallery: (data.gallery || []).map(g => ({ ...g })),
+    clients: (data.clients || []).map(c => ({ ...c }))
   };
 }
 
@@ -243,7 +244,14 @@ function normalizeState(body, previous) {
     image: str(g.image, 600)
   })).filter(g => g.image || g.title || g.description) : (previous.gallery || []);
 
-  return { settings, services, products, reviews, faqs, seasonalProducts, gallery, admin: previous.admin };
+  const clients = Array.isArray(body.clients) ? body.clients.slice(0, 100).map((c, index) => ({
+    id: str(c.id || ('emp_' + (index + 1)), 80),
+    title: str(c.title, 120),
+    description: '',
+    image: str(c.image, 600)
+  })).filter(c => c.image) : (previous.clients || []);
+
+  return { settings, services, products, reviews, faqs, seasonalProducts, gallery, clients, admin: previous.admin };
 }
 
 /* --------------------------------- API --------------------------------- */
